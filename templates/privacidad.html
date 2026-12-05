@@ -16,39 +16,10 @@
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- ENCABEZADO: el menú del celular funciona solo con CSS (casilla oculta + etiqueta) -->
-  <header class="encabezado">
-    <a class="marca" href="/">
-      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-        <circle cx="6" cy="6" r="2.5"/>
-        <circle cx="6" cy="18" r="2.5"/>
-        <path d="M8 7.5L20 17M8 16.5L20 7"/>
-      </svg>
-      <span class="marca-texto">
-        <span class="marca-nombre">Corte Fino</span>
-        <span class="marca-lema">Barbería</span>
-      </span>
-    </a>
-
-    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
-    <label class="menu-boton" for="menu-check" aria-hidden="true">
-      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </label>
-
-    <div class="encabezado-nav">
-      <nav class="menu" aria-label="Principal">
-        <a href="/">Inicio</a>
-        <a href="/servicios">Servicios</a>
-        <a href="/barberos">Barberos</a>
-        <a href="/#contacto">Contacto</a>
-      </nav>
-      <div class="acceso">
-        {% include "_acceso_sesion.html" %}
-        <a class="boton boton-chico" href="/agendar">Reservar cita <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-      </div>
-    </div>
-  </header>
+  <!-- Solo un botón para volver (regresa a la página anterior; si no hay, va al inicio) -->
+  <nav class="legal-volver" aria-label="Volver">
+    <a class="boton boton-chico" href="/" onclick="if (document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← Volver</a>
+  </nav>
 
   <main id="contenido" class="legal">
     <h1>Política de privacidad</h1>

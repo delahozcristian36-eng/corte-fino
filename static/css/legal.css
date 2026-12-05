@@ -37,3 +37,6 @@
   margin-top: 2rem;
   font-size: 0.9rem;
 }
+
+/* Botón "Volver" que reemplaza el menú en las páginas legales */
+.legal-volver { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 0; }
