@@ -1,0 +1,343 @@
+/* ==========================================================
+   CORTE FINO - estilos compartidos de las pantallas públicas
+   (inicio, servicios, barberos y agendar cita)
+   Fondo casi negro, títulos en serif y detalles dorados
+   ========================================================== */
+
+:root {
+  --fondo: #0f0f0f;
+  --fondo-claro: #161616;
+  --fondo-pie: #0a0a0a;
+  --texto: #f1ece4;
+  --texto-suave: #a8a39b;
+  --dorado: #b8975a;
+  --dorado-claro: #cdb07a;
+  --verde: #7fa88b;
+  --alerta: #d98b84;
+  --linea: rgba(241, 236, 228, 0.12);
+
+  --fuente-titulo: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --margen: clamp(1.25rem, 5vw, 4rem);
+  --alto-encabezado: 76px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dorado);
+  outline-offset: 3px;
+}
+
+/* Enlace para saltar el menú (aparece solo al usar el teclado) */
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--dorado);
+  color: var(--fondo);
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.saltar:focus {
+  top: 1rem;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Botones y enlaces ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.5rem;
+  background: var(--dorado);
+  color: var(--fondo);
+  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.boton:hover {
+  background: var(--dorado-claro);
+}
+
+.boton.boton-chico {
+  padding: 0.7rem 1.2rem;
+  gap: 0.7rem;
+}
+
+.flecha {
+  width: 14px;
+  height: 14px;
+}
+
+.enlace-subrayado {
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+.enlace-subrayado:hover {
+  color: var(--dorado);
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: var(--alto-encabezado);
+  padding: 0 var(--margen);
+  background: var(--fondo);
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.marca-icono {
+  width: 26px;
+  height: 26px;
+  color: var(--dorado);
+}
+
+.marca-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.marca-nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: 2.20rem;
+}
+
+.marca-lema {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--dorado);
+}
+
+/* En pantallas grandes el contenedor no existe a efectos de diseño */
+.encabezado-nav {
+  display: contents;
+}
+
+.menu {
+  display: flex;
+  gap: 2.25rem;
+  font-size: 0.85rem;
+}
+
+.menu a {
+  transition: color 0.2s;
+}
+
+.menu a:hover,
+.menu a.activo {
+  color: var(--dorado);
+}
+
+.acceso {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.sesion-hola {
+  color: var(--dorado);
+  font-weight: 600;
+}
+
+.enlace-sesion:hover {
+  color: var(--dorado);
+}
+
+/* Botón del menú móvil (oculto en pantallas grandes) */
+.menu-boton {
+  cursor: pointer;
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+  color: var(--texto);
+}
+
+.menu-check {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-boton svg {
+  width: 22px;
+  height: 22px;
+}
+
+.menu-boton .icono-cerrar,
+.menu-check:checked ~ .menu-boton .icono-abrir {
+  display: none;
+}
+
+.menu-check:checked ~ .menu-boton .icono-cerrar {
+  display: block;
+}
+
+.menu-check:focus-visible ~ .menu-boton {
+  outline: 2px solid var(--dorado);
+  outline-offset: 3px;
+}
+
+/* ---------- Pie de página ---------- */
+.pie {
+  padding: 3rem var(--margen);
+  background: var(--fondo-pie);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.pie p {
+  margin: 0.25rem 0;
+}
+
+.pie .pie-marca {
+  margin-bottom: 0.75rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.8rem;
+  color: var(--texto);
+}
+
+/* ---------- Pantallas medianas y pequeñas: menú desplegable ---------- */
+@media (max-width: 960px) {
+  .menu-boton {
+    display: inline-flex;
+  }
+
+  .encabezado-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.5rem var(--margen) 2rem;
+    background: var(--fondo);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .menu-check:checked ~ .encabezado-nav {
+    display: flex;
+  }
+
+  .menu {
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 1rem;
+  }
+
+  .acceso {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Respetar a quien no quiere animaciones ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+
+/* Mensajes enviados por Flask */
+.flash-mensajes { width: min(100% - 2rem, 72rem); margin: 1rem auto; color: var(--texto); }
+.flash-mensajes p { margin: .35rem 0; padding: .75rem 1rem; border: 1px solid var(--dorado); border-radius: 6px; background: var(--fondo-claro); }
+
+/* Icono de perfil en el encabezado */
+.icono-perfil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  color: var(--texto);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.icono-perfil svg { width: 20px; height: 20px; }
+
+.icono-perfil:hover {
+  color: var(--dorado);
+  border-color: var(--dorado);
+}

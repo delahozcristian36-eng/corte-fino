@@ -1,0 +1,199 @@
+/* CORTE FINO - agendar cita (agendar.html). Usa también css/site.css */
+
+:root {
+  --linea-fuerte: rgba(241, 236, 228, 0.32);
+  --radio: 8px;
+}
+
+/* Reinicia márgenes solo dentro de esta pantalla (especificidad 0) */
+:where(.wrap *) { margin: 0; }
+
+/* Franja de poste de barbería: el detalle memorable */
+.pole {
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--dorado) 0 14px,
+    var(--fondo-pie) 14px 28px
+  );
+}
+
+/* Contenido */
+.wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 5vw, 3rem) 4rem;
+}
+
+.wrap h1 {
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 8vw, 5rem);
+  line-height: 1.02;
+  color: var(--texto);
+}
+
+.lead { margin: 0.8rem 0 2.5rem; color: var(--texto-suave); max-width: 52ch; }
+
+/* Pasos */
+.steps { display: grid; gap: 2rem; }
+
+.step { border: 0; padding: 0; min-width: 0; }
+
+.wrap legend {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+  padding: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.6rem;
+}
+
+.n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--dorado);
+  color: var(--fondo);
+  font-family: var(--fuente-texto);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+
+/* Tarjetas de selección */
+.card { position: relative; cursor: pointer; display: block; }
+
+.card input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.card-body {
+  display: grid;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  background: var(--fondo-claro);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.card-body strong { font-size: 1.02rem; font-weight: 500; }
+.card-body small { color: var(--texto-suave); font-size: 0.85rem; }
+.card-body em { font-style: normal; font-weight: 700; color: var(--dorado); margin-top: 0.3rem; }
+
+.card:target .card-body { border-color: var(--dorado); }  /* destaca la tarjeta a la que llegaste desde otra página */
+.card:hover .card-body { border-color: var(--dorado); }
+
+.card input:checked + .card-body {
+  background: var(--dorado);
+  border-color: var(--dorado);
+  color: var(--fondo);
+}
+.card input:checked + .card-body small,
+.card input:checked + .card-body em { color: var(--fondo); }
+
+/* Barbero que no ofrece el servicio elegido */
+.card input:disabled { cursor: not-allowed; }
+.card input:disabled + .card-body { opacity: 0.4; }
+.card:hover input:disabled + .card-body { border-color: var(--linea); }
+
+.card input:focus-visible + .card-body,
+.fields input:focus-visible,
+.cta:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
+}
+
+/* Horas */
+.horas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+
+.hora { position: relative; cursor: pointer; }
+.hora input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.hora span {
+  display: block;
+  padding: 0.6rem 1rem;
+  background: var(--fondo-claro);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-size: 0.95rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.hora:hover span { border-color: var(--dorado); }
+.hora input:checked + span { background: var(--dorado); border-color: var(--dorado); color: var(--fondo); }
+.hora input:focus-visible + span { outline: 3px solid var(--texto); outline-offset: 3px; }
+
+.hint { margin-top: 0.7rem; color: var(--texto-suave); font-size: 0.9rem; }
+
+/* Formulario */
+.fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+
+.fields label { display: grid; gap: 0.4rem; font-size: 0.95rem; color: var(--texto-suave); }
+
+.fields input, .fields select {
+  font: inherit;
+  color: var(--texto);
+  background: var(--fondo-claro);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 0.8rem 1rem;
+}
+.fields input::placeholder { color: #8a8782; }
+.fields input:focus { border-color: var(--dorado); }
+
+/* Confirmar */
+.confirmar { display: grid; gap: 1rem; max-width: 420px; }
+.confirmar .hint { margin: 0; }
+
+/* Botón principal */
+.cta {
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--fondo);
+  background: var(--dorado);
+  border: 0;
+  border-radius: var(--radio);
+  padding: 0.95rem 1.2rem;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.cta:hover { background: var(--dorado-claro); }
+.cta:active { transform: scale(0.98); }
+
+/* Responsive */
+@media (max-width: 540px) {
+  .options, .fields { grid-template-columns: 1fr; }
+}
+
+/* Horas que ya pasaron (las desactiva js/agendar.js cuando eliges hoy) */
+.hora input:disabled { cursor: not-allowed; }
+.hora input:disabled + span { opacity: 0.35; text-decoration: line-through; }
+
+.reiniciar {
+  margin-top: 0.8rem;
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.reiniciar:hover { color: var(--dorado); }

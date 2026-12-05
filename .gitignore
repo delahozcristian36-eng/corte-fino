@@ -1,0 +1,19 @@
+# Dependencias (se reinstalan con npm install)
+node_modules/
+
+# Credenciales locales
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Archivos temporales del editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

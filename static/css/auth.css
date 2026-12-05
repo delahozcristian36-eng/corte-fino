@@ -1,0 +1,361 @@
+/* CORTE FINO - inicio de sesión, registro y recuperar contraseña
+   (login.html, registro.html, olvide-contrasena.html, restablecer-contrasena.html).
+   Usa también css/site.css (variables, fuentes y logo).
+   Foto a pantalla completa + una caja translúcida (vidrio) centrada. */
+
+:root {
+  --vidrio: rgba(15, 15, 15, 0.5);
+  --vidrio-borde: rgba(241, 236, 228, 0.2);
+  --campo-fondo: rgba(255, 255, 255, 0.07);
+  --radio-caja: 16px;
+}
+
+/* ---------- Foto de fondo: cubre toda la pantalla ---------- */
+.auth-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Cada pantalla puede encuadrar la foto distinto */
+.auth-registro .auth-fondo {
+  object-position: 25% 50%;
+}
+
+/* Capa oscura con viñeta: más clara al centro para que se vea la foto
+   detrás del vidrio, y más oscura en los bordes */
+.pagina-auth::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.85) 100%);
+}
+
+/* ---------- Estructura: la caja al centro y el pie abajo ---------- */
+.auth {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 28px clamp(20px, 5vw, 56px);
+}
+
+.auth-opciones a:hover,
+.auth-cambio a:hover,
+.auth-volver:hover {
+  color: var(--dorado-claro);
+}
+
+.auth-centro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.auth-pie {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.auth-pie p {
+  margin: 0;
+}
+
+/* Frase de la barbería, sobre el copyright */
+.auth-pie .auth-lema {
+  margin-bottom: 6px;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--dorado);
+}
+
+/* ---------- Caja translúcida (efecto vidrio) ---------- */
+.auth-caja {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-caja);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+.auth-registro .auth-caja {
+  max-width: 500px;
+}
+
+/* Logo dentro de la caja, centrado */
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.auth-logo .marca-nombre {
+  color: var(--dorado);
+}
+
+.auth-logo .marca-lema {
+  color: var(--texto-suave);
+}
+
+/* Encabezado de la caja: centrado, con una línea dorada al final */
+.auth-caja-cabecera {
+  margin-bottom: 1.6rem;
+  text-align: center;
+}
+
+.auth-caja-cabecera::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin: 1.25rem auto 0;
+  background: var(--dorado);
+}
+
+.auth-etiqueta {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--dorado);
+}
+
+.auth-caja-titulo {
+  margin: 0.65rem 0 0.75rem;
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4vw, 2.9rem);
+  line-height: 1.1;
+}
+
+.auth-subtitulo {
+  max-width: 340px;
+  margin: 0 auto;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* ---------- Campos ---------- */
+.auth-caja label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.auth-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.auth-campo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  background: var(--campo-fondo);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  transition: border-color 0.2s;
+}
+
+.auth-registro .auth-campo {
+  margin-bottom: 16px;
+}
+
+.auth-campo:focus-within {
+  border-color: var(--dorado);
+}
+
+.auth-campo input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  background: none;
+  border: 0;
+  outline: none;
+  font: 0.8rem var(--fuente-texto);
+  color: var(--texto);
+}
+
+.auth-registro .auth-campo input {
+  padding: 13px 14px;
+}
+
+.auth-campo input::placeholder {
+  color: var(--texto-suave);
+}
+
+.auth-campo span {
+  padding: 0 14px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* Texto de ayuda bajo la contraseña */
+.auth-ayuda {
+  margin: -8px 0 16px;
+  font-size: 0.7rem;
+  color: var(--dorado);
+}
+
+/* ---------- Casillas y enlaces del formulario ---------- */
+.auth-opciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  font-size: 0.75rem;
+}
+
+.auth-opciones a {
+  color: var(--dorado);
+}
+
+.auth-caja .auth-check {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.auth-check input {
+  accent-color: var(--dorado);
+}
+
+/* En el registro la casilla de términos va en varias líneas */
+.auth-registro .auth-check {
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.auth-registro .auth-check input {
+  margin-top: 2px;
+}
+
+/* ---------- Botón y notas ---------- */
+.auth-boton {
+  width: 100%;
+  padding: 15px;
+  background: var(--dorado);
+  border: 0;
+  border-radius: 6px;
+  font: 600 0.8rem var(--fuente-texto);
+  color: var(--fondo);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-boton:hover {
+  background: var(--dorado-claro);
+}
+
+.auth-boton:focus-visible,
+.auth-volver:focus-visible,
+.auth-cambio a:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.auth-seguro {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+/* Pie de la caja: cambiar de pantalla y volver a la barbería */
+.auth-caja-pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linea);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.auth-cambio {
+  margin: 0;
+}
+
+.auth-cambio a {
+  margin-left: 4px;
+  font-weight: 600;
+  color: var(--dorado);
+}
+
+.auth-volver {
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Celular y tablet ---------- */
+@media (max-width: 800px) {
+  .auth-caja {
+    padding: 28px 22px;
+  }
+
+  .auth-fila {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth {
+    padding: 20px 16px;
+  }
+}
+.auth-check a {
+  color: var(--dorado-claro);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Botón para mostrar u ocultar la contraseña (lo crea js/site.js) */
+.auth-ver {
+  margin-right: 8px;
+  padding: 6px 10px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: 600 0.7rem var(--fuente-texto);
+  color: var(--dorado-claro);
+  cursor: pointer;
+}
+
+.auth-ver:hover {
+  color: var(--texto);
+}
+
+.auth-ver:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 1px;
+}
+
+/* Error de inicio de sesión */
+.auth-error {
+  margin: -6px 0 16px;
+  font-size: 0.8rem;
+  color: #e8a39d;
+}

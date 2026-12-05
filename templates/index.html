@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Corte Fino, barbería contemporánea. Elige tu servicio, tu barbero y la hora que prefieras. Lunes a sábado, 9:00 a. m. a 7:00 p. m.">
+  <title>Corte Fino | Barbería</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ENCABEZADO: el menú del celular funciona solo con CSS (casilla oculta + etiqueta) -->
+  <header class="encabezado">
+    <a class="marca" href="{{ url_for('index') }}">
+      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5"/>
+        <circle cx="6" cy="18" r="2.5"/>
+        <path d="M8 7.5L20 17M8 16.5L20 7"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Corte Fino</span>
+        <span class="marca-lema">Barbería</span>
+      </span>
+    </a>
+
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
+    <label class="menu-boton" for="menu-check" aria-hidden="true">
+      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </label>
+
+    <div class="encabezado-nav">
+      <nav class="menu" aria-label="Principal">
+        <a class="activo" aria-current="page" href="{{ url_for('index') }}">Inicio</a>
+        <a href="{{ url_for('servicios') }}">Servicios</a>
+        <a href="{{ url_for('barberos') }}">Barberos</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <div class="acceso">
+        {% include "_acceso_sesion.html" %}
+        <a class="boton boton-chico" href="{{ url_for('agendar') }}">Reservar cita <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="pantalla-inicio">
+      <section class="hero" id="inicio">
+        <div class="hero-texto">
+          <p class="hero-etiqueta">Barbería contemporánea</p>
+          <h1 class="hero-titulo">El buen estilo no se improvisa.</h1>
+          <p class="hero-descripcion">
+            Elige tu servicio, tu barbero y la hora que prefieras.
+            Atendemos de lunes a sábado, de 9:00 a. m. a 7:00 p. m.
+          </p>
+          <div class="hero-acciones">
+            <a class="boton" href="{{ url_for('agendar') }}">Reserva tu momento <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+            <a class="enlace-subrayado" href="{{ url_for('servicios') }}">Explorar servicios</a>
+          </div>
+        </div>
+        <div class="hero-foto">
+          <img src="{{ url_for('static', filename='img/barberia.jpg') }}" alt="Barbero cortando el cabello a un cliente" width="1500" height="1600" fetchpriority="high">
+          <p class="hero-foto-pie">Precisión en cada gesto.</p>
+        </div>
+      </section>
+
+      <ul class="ventajas">
+        <li class="ventaja"><svg class="ventaja-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg> Reserva con el barbero que prefieras.</li>
+        <li class="ventaja"><svg class="ventaja-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg> {{ puntos_cfg.por_cita }} puntos de fidelidad por cada cita completada.</li>
+        <li class="ventaja"><svg class="ventaja-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg> Cancela hasta 3 horas antes de tu cita.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="pie" id="contacto">
+    <p class="pie-marca">Corte Fino</p>
+    <p>Horario de atención: lunes a sábado, 9:00 a. m. a 7:00 p. m.</p>
+    <p>Calle 00 #00-00</p>
+    <p>WhatsApp: 300 000 0000</p>
+    <p>© 2026 Corte Fino</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

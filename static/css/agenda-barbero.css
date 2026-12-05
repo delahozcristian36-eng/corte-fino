@@ -1,0 +1,258 @@
+/* CORTE FINO - agenda del barbero (agenda-barbero.html). Usa también css/site.css */
+
+.agenda {
+  padding: 3.5rem var(--margen) 5rem;
+}
+
+.agenda-cabecera {
+  max-width: 1100px;
+  margin: 0 auto 3rem;
+}
+
+.agenda-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  line-height: 1.05;
+}
+
+.agenda-intro {
+  max-width: 52ch;
+  margin: 1.1rem 0 0;
+  color: var(--texto-suave);
+}
+
+.panel {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+/* ---------- Día y barbero ---------- */
+.barra-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.dia-actual {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+
+.barbero-activo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.barbero-activo strong {
+  color: var(--dorado);
+  font-weight: 600;
+}
+
+/* ---------- Resumen del día ---------- */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+}
+
+.resumen-item {
+  padding: 1.25rem 1.5rem;
+  border-left: 1px solid var(--linea);
+}
+
+.resumen-item:first-child {
+  border-left: 0;
+}
+
+.resumen-valor {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.resumen-etiqueta {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Horario ---------- */
+.horario {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.franja {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.franja-hora {
+  padding-top: 1rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.25rem;
+  color: var(--texto-suave);
+}
+
+.franja-libre {
+  padding: 0.95rem 1.35rem;
+  border: 1px dashed var(--linea);
+  border-radius: 3px;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Citas ---------- */
+.cita {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--fondo-claro);
+  border: 1px solid var(--linea);
+  border-left: 3px solid var(--dorado);
+  border-radius: 3px;
+}
+
+.cita-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.cita-cliente {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.cita-detalle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.cita-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+}
+
+.accion {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--dorado);
+  border: 1px solid var(--dorado);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.accion:hover {
+  background: var(--dorado);
+  color: var(--fondo);
+}
+
+/* Etiqueta de estado: Confirmada, Completada o Cancelada */
+.estado {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.estado-confirmada { color: var(--dorado); }
+.estado-completada { color: var(--verde); }
+.estado-cancelada  { color: var(--alerta); }
+
+/* Aspecto de cada tipo de cita */
+.cita.cita-completada {
+  border-left-color: var(--verde);
+}
+
+.cita-completada .cita-cliente,
+.cita-cancelada .cita-cliente {
+  color: var(--texto-suave);
+}
+
+.cita.cita-cancelada {
+  border-left-color: var(--alerta);
+}
+
+/* La siguiente cita por atender se resalta */
+.cita.cita-proxima {
+  border-color: var(--dorado);
+  background: rgba(184, 151, 90, 0.08);
+}
+
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 760px) {
+  .resumen {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .resumen-item:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .resumen-item:nth-child(n + 3) {
+    border-top: 1px solid var(--linea);
+  }
+}
+
+@media (max-width: 560px) {
+  .franja {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .franja-hora {
+    padding-top: 0;
+  }
+}
+
+/* Selector de día de la agenda */
+.selector-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+}
+
+.selector-dia a.accion { text-decoration: none; }
+
+.selector-dia input[type="date"] {
+  padding: 0.55rem 0.75rem;
+  color: var(--texto);
+  background: var(--fondo-claro);
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+  font: inherit;
+  color-scheme: dark;
+}

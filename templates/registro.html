@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crea tu cuenta en Corte Fino y reserva con el barbero que prefieras.">
+  <title>Registro | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="pagina-auth auth-registro">
+
+  <!-- Foto a pantalla completa: queda fija detrás de todo el contenido -->
+  <img class="auth-fondo" src="{{ url_for('static', filename='img/auth-registro.jpg') }}" alt="" width="1462" height="918">
+
+  <main class="auth">
+    {% set mensajes = get_flashed_messages() %}{% if mensajes %}<div class="flash-mensajes" role="status" aria-live="polite">{% for mensaje in mensajes %}<p>{{ mensaje }}</p>{% endfor %}</div>{% endif %}
+
+
+    <!-- CENTRO: caja translúcida. Flask recibirá nombre, apellidos, correo, telefono y clave (cambia action por la ruta real). -->
+    <section class="auth-centro">
+      <form class="auth-caja" action="#" method="post">
+
+        <!-- Logo y encabezado -->
+        <div class="auth-caja-cabecera">
+          <div class="auth-logo">
+            <a class="marca" href="/">
+              <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="2.5"/>
+                <circle cx="6" cy="18" r="2.5"/>
+                <path d="M8 7.5L20 17M8 16.5L20 7"/>
+              </svg>
+              <span class="marca-texto">
+                <span class="marca-nombre">Corte Fino</span>
+                <span class="marca-lema">Barbería</span>
+              </span>
+            </a>
+          </div>
+          <p class="auth-etiqueta">BIENVENIDO A LA CASA</p>
+          <h1 class="auth-caja-titulo">Empieza por ti.</h1>
+          <p class="auth-subtitulo">Crea tu cuenta. Reserva fácil, elige a tu barbero y ten todas tus citas en un mismo lugar.</p>
+        </div>
+
+        <!-- Campos -->
+        <div class="auth-fila">
+          <div>
+            <label for="nombre">Nombre</label>
+            <div class="auth-campo">
+              <input id="nombre" name="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre" required>
+            </div>
+          </div>
+          <div>
+            <label for="apellidos">Apellidos</label>
+            <div class="auth-campo">
+              <input id="apellidos" name="apellidos" type="text" autocomplete="family-name" placeholder="Tus apellidos" required>
+            </div>
+          </div>
+        </div>
+
+        <label for="correo">Correo electrónico</label>
+        <div class="auth-campo">
+          <input id="correo" name="correo" type="email" autocomplete="email" placeholder="tu@email.com" required>
+          <span aria-hidden="true">✉</span>
+        </div>
+
+        <label for="telefono">Teléfono</label>
+        <div class="auth-campo">
+          <input id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="+57 312 345 6789" pattern="(\+57)? ?3[0-9]{2} ?[0-9]{3} ?[0-9]{4}" title="Celular colombiano de 10 dígitos, por ejemplo 300 123 4567" required>
+          <span aria-hidden="true">✆</span>
+        </div>
+
+        <label for="clave">Contraseña</label>
+        <div class="auth-campo">
+          <input id="clave" name="clave" type="password" autocomplete="new-password" placeholder="Crea tu contraseña" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="Mínimo 8 caracteres, una letra y un número" required>
+        </div>
+        <p class="auth-ayuda">✓ Mínimo 8 caracteres, una letra y un número</p>
+
+        <label class="auth-check"><input type="checkbox" name="acepto" required> He leído y acepto los <a href="/terminos" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a> de Corte Fino.</label>
+
+        <button class="auth-boton" type="submit">Crear mi cuenta ↗</button>
+
+        <!-- Pie de la caja -->
+        <div class="auth-caja-pie">
+          <p class="auth-cambio">¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
+          <a class="auth-volver" href="/">← Volver a la barbería</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- PIE DE LA PÁGINA -->
+    <footer class="auth-pie">
+      <p class="auth-lema">EL ARTE DE CUIDAR LOS DETALLES</p>
+      <p>© 2026 Corte Fino</p>
+    </footer>
+
+  </main>
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

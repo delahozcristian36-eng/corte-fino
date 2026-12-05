@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Términos y condiciones de uso del sitio y del servicio de reservas de Corte Fino.">
+  <title>Términos y condiciones | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ENCABEZADO: el menú del celular funciona solo con CSS (casilla oculta + etiqueta) -->
+  <header class="encabezado">
+    <a class="marca" href="/">
+      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5"/>
+        <circle cx="6" cy="18" r="2.5"/>
+        <path d="M8 7.5L20 17M8 16.5L20 7"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Corte Fino</span>
+        <span class="marca-lema">Barbería</span>
+      </span>
+    </a>
+
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
+    <label class="menu-boton" for="menu-check" aria-hidden="true">
+      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </label>
+
+    <div class="encabezado-nav">
+      <nav class="menu" aria-label="Principal">
+        <a href="/">Inicio</a>
+        <a href="/servicios">Servicios</a>
+        <a href="/barberos">Barberos</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+      <div class="acceso">
+        {% include "_acceso_sesion.html" %}
+        <a class="boton boton-chico" href="/agendar">Reservar cita <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="legal">
+    <h1>Términos y condiciones</h1>
+    <p class="aviso"><strong>Borrador.</strong> Este texto es una base de trabajo y debe ser revisado y completado por el responsable del negocio (y, de ser posible, por un abogado) antes de publicar el sitio. Complete los datos marcados con [corchetes].</p>
+    <h2>1. Objeto</h2>
+    <p>Estos términos regulan el uso del sitio web de Corte Fino y del servicio de reserva de citas en línea.</p>
+    <h2>2. Cuenta de usuario</h2>
+    <p>Para tener una cuenta debes entregar datos verdaderos y mantener la confidencialidad de tu contraseña. Eres responsable de lo que se haga con tu cuenta.</p>
+    <h2>3. Reservas</h2>
+    <p>Atendemos de lunes a sábado, de 9:00 a. m. a 7:00 p. m. La reserva queda sujeta a la disponibilidad del barbero elegido y se confirma por WhatsApp. Los precios y duraciones son los publicados en el catálogo de servicios.</p>
+    <h2>4. Cancelaciones</h2>
+    <p>Puedes cancelar tu cita hasta 3 horas antes de la hora reservada. [Defina qué ocurre si no se cancela a tiempo o el cliente no asiste.]</p>
+    <h2>5. Puntos de fidelidad</h2>
+    <p>Recibes {{ puntos_cfg.por_cita }} puntos por cada cita marcada como completada. Con {{ puntos_cfg.canje }} puntos puedes canjear un descuento de ${{ puntos_cfg.valor|pesos }} en tu próxima cita; el canje genera un código que se usa una sola vez. [Defina la vigencia de los puntos.]</p>
+    <h2>6. Cambios</h2>
+    <p>Corte Fino puede actualizar estos términos. La versión vigente es la publicada en esta página.</p>
+    <h2>7. Contacto</h2>
+    <p>[Dirección], WhatsApp [número], [correo de contacto].</p>
+    <p class="fecha">Última actualización: [fecha]</p>
+  </main>
+  <footer class="pie" id="contacto">
+    <p class="pie-marca">Corte Fino</p>
+    <p>Horario de atención: lunes a sábado, 9:00 a. m. a 7:00 p. m.</p>
+    <p>Calle 00 #00-00</p>
+    <p>WhatsApp: 300 000 0000</p>
+    <p>© 2026 Corte Fino</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

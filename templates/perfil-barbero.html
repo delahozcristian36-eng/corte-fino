@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Perfil del barbero de Corte Fino: tus citas agendadas y cancelaciones.">
+  <title>Mi perfil | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agenda-barbero.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil-barbero.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ENCABEZADO: el menú del celular funciona solo con CSS (casilla oculta + etiqueta) -->
+  <header class="encabezado">
+    <a class="marca" href="/">
+      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5"/>
+        <circle cx="6" cy="18" r="2.5"/>
+        <path d="M8 7.5L20 17M8 16.5L20 7"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Corte Fino</span>
+        <span class="marca-lema">Barbería</span>
+      </span>
+    </a>
+
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
+    <label class="menu-boton" for="menu-check" aria-hidden="true">
+      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </label>
+
+    <div class="encabezado-nav">
+      <nav class="menu" aria-label="Principal">
+        <a href="/">Inicio</a>
+        <a href="/barberos">Barberos</a>
+        <a href="/agenda">Mi agenda</a>
+        <a class="activo" aria-current="page" href="/perfil-barbero">Mi perfil</a>
+      </nav>
+      <div class="acceso">
+        {% include "_acceso_sesion.html" %}
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="agenda perfil">
+
+    <!-- 1) Sin sesión de barbero -->
+    <section id="sin-sesion" class="puerta-caja" hidden>
+      <p class="hero-etiqueta">Perfil del barbero</p>
+      <h1 class="agenda-titulo">Necesitas iniciar sesión</h1>
+      <p class="agenda-intro">Esta página es solo para los barberos de Corte Fino. Inicia sesión con tu cuenta de barbero para ver tus citas.</p>
+      <p><a class="boton" href="/login">Iniciar sesión</a></p>
+    </section>
+
+    <!-- 2) Puerta: pide la contraseña de la cuenta antes de mostrar las citas.
+         Flask: recibe "clave", la compara con check_password_hash del barbero que está en la sesión
+         y, si coincide, guarda en la sesión "perfil_desbloqueado_hasta" (p. ej. 10 minutos). -->
+    <section id="puerta" class="puerta-caja" hidden>
+      <p class="hero-etiqueta">Zona protegida</p>
+      <h1 class="agenda-titulo">Confirma tu contraseña</h1>
+      <p class="agenda-intro">Hola, <strong id="puerta-nombre"></strong>. Para ver tu perfil y tus citas escribe la contraseña con la que te registraste.</p>
+      <form id="form-puerta" class="puerta-form" action="#" method="post">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <p id="puerta-error" class="puerta-error" role="alert" hidden></p>
+        <button class="boton" type="submit">Entrar a mi perfil</button>
+      </form>
+      <p class="puerta-pie"><a class="enlace-subrayado" href="/olvide-contrasena">¿Olvidaste tu contraseña?</a> · <a class="enlace-subrayado" href="/barberos">Volver a barberos</a></p>
+    </section>
+
+    <!-- 3) Perfil -->
+    <div id="perfil" class="panel" hidden>
+      <div class="agenda-cabecera perfil-cabecera">
+        <p class="hero-etiqueta">Panel del barbero</p>
+        <h1 class="agenda-titulo" id="perfil-titulo" tabindex="-1">Mi perfil</h1>
+        <p class="agenda-intro">Tus citas agendadas con los datos de cada cliente. Si tienes un problema y no puedes atender, cancela la cita y avisa al cliente.</p>
+      </div>
+
+      <section class="ficha" aria-label="Mis datos">
+        <div class="ficha-avatar" id="ficha-iniciales" aria-hidden="true"></div>
+        <div class="ficha-datos">
+          <h2 id="ficha-nombre"></h2>
+          <p class="ficha-esp" id="ficha-especialidad"></p>
+          <p class="ficha-contacto"><span id="ficha-correo"></span> · <span id="ficha-telefono"></span></p>
+          <ul class="ficha-tags" id="ficha-servicios" aria-label="Servicios que ofrezco"></ul>
+        </div>
+        <button class="accion" type="button" id="btn-bloquear">Bloquear perfil</button>
+      </section>
+
+      <ul class="resumen">
+        <li class="resumen-item"><span class="resumen-valor" id="res-proximas">0</span><span class="resumen-etiqueta">Próximas citas</span></li>
+        <li class="resumen-item"><span class="resumen-valor" id="res-completadas">0</span><span class="resumen-etiqueta">Completadas</span></li>
+        <li class="resumen-item"><span class="resumen-valor" id="res-canceladas">0</span><span class="resumen-etiqueta">Canceladas</span></li>
+        <li class="resumen-item"><a class="resumen-enlace" href="/agenda">Ver mi agenda del día →</a></li>
+      </ul>
+
+      <div id="aviso-cancelacion" class="aviso-cancelacion" role="status" hidden></div>
+
+      <section aria-labelledby="titulo-proximas">
+        <h2 class="seccion-titulo" id="titulo-proximas">Citas agendadas</h2>
+        <div id="lista-proximas"></div>
+      </section>
+
+      <section aria-labelledby="titulo-historial">
+        <h2 class="seccion-titulo" id="titulo-historial">Historial</h2>
+        <div id="lista-historial"></div>
+      </section>
+    </div>
+
+    <noscript><p class="agenda-intro">Esta página necesita JavaScript para mostrar tu perfil (en la versión con Flask no será necesario).</p></noscript>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/demo-datos.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/demo-sesion.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/perfil-barbero.js') }}" defer></script>
+</body>
+</html>

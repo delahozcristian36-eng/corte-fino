@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tu perfil en Corte Fino: tus datos y tus puntos de fidelidad.">
+  <title>Mi perfil | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agenda-barbero.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mis-citas.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <a class="marca" href="/">
+      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5"/>
+        <circle cx="6" cy="18" r="2.5"/>
+        <path d="M8 7.5L20 17M8 16.5L20 7"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Corte Fino</span>
+        <span class="marca-lema">Barbería</span>
+      </span>
+    </a>
+
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
+    <label class="menu-boton" for="menu-check" aria-hidden="true">
+      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </label>
+
+    <div class="encabezado-nav">
+      <nav class="menu" aria-label="Principal">
+        <a href="/">Inicio</a>
+        <a href="/servicios">Servicios</a>
+        <a href="/barberos">Barberos</a>
+        <a href="/mis-citas">Mis citas</a>
+      </nav>
+      <div class="acceso">
+        {% include "_acceso_sesion.html" %}
+        <a class="boton boton-chico" href="/agendar">Reservar cita <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="agenda">
+    <div class="agenda-cabecera">
+      <p class="hero-etiqueta">Tu cuenta</p>
+      <h1 class="agenda-titulo">Mi perfil</h1>
+      <p class="agenda-intro">Tus datos y tus puntos de fidelidad.</p>
+    </div>
+
+    {% for mensaje in get_flashed_messages() %}
+      <p class="aviso" role="status">{{ mensaje }}</p>
+    {% endfor %}
+
+    <div class="perfil-grid">
+      <section class="perfil-tarjeta" aria-labelledby="t-datos">
+        <h2 id="t-datos">Mis datos</h2>
+        <dl class="perfil-datos">
+          <div><dt>Nombre</dt><dd>{{ usuario.nombre }}</dd></div>
+          <div><dt>Apellidos</dt><dd>{{ usuario.apellido }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ usuario.correo }}</dd></div>
+          <div><dt>Teléfono</dt><dd>{{ usuario.telefono or 'Sin teléfono' }}</dd></div>
+          <div><dt>Tipo de cuenta</dt><dd>{{ {'cliente': 'Cliente', 'barbero': 'Barbero', 'admin': 'Administrador'}[usuario.rol] }}</dd></div>
+          <div><dt>Miembro desde</dt><dd>{{ usuario.fecha_registro|fecha if usuario.fecha_registro else '—' }}</dd></div>
+          <div><dt>Citas completadas</dt><dd>{{ citas_completadas }}</dd></div>
+        </dl>
+        <a class="accion perfil-salir" href="{{ url_for('logout') }}">Cerrar sesión</a>
+      </section>
+
+      <section class="perfil-tarjeta" aria-labelledby="t-puntos">
+        <h2 id="t-puntos">Puntos de fidelidad</h2>
+        <p class="puntos-total"><strong>{{ puntos }}</strong> puntos</p>
+        <p class="puntos-nota">Ganas {{ puntos_cfg.por_cita }} puntos por cada cita completada. Con {{ puntos_canje }} puntos obtienes ${{ valor_canje|pesos }} de descuento en tu próxima cita.</p>
+
+        {% if puntos >= puntos_canje %}
+        <form action="{{ url_for('canjear_puntos') }}" method="post"
+              data-confirm="¿Canjear {{ puntos_canje }} puntos por ${{ valor_canje|pesos }} de descuento?">
+          <button class="boton" type="submit">Canjear {{ puntos_canje }} puntos</button>
+        </form>
+        {% else %}
+        <p class="puntos-nota">Te faltan <strong>{{ faltan }}</strong> puntos para tu próximo canje.</p>
+        {% endif %}
+
+        <h3 class="puntos-sub">Movimientos recientes</h3>
+        {% if movimientos %}
+        <ul class="puntos-lista">
+          {% for m in movimientos %}
+          <li>
+            <span>{{ m.fecha|fecha }}<small>{{ m.etiqueta }}</small></span>
+            <span class="{{ 'suma' if m.puntos > 0 else 'resta' }}">{{ '+' if m.puntos > 0 }}{{ m.puntos }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="puntos-nota">Todavía no tienes movimientos. Tus puntos aparecerán cuando completes tu primera cita.</p>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

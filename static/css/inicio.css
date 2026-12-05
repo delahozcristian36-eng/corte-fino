@@ -1,0 +1,166 @@
+/* CORTE FINO - pantalla de inicio (index.html). Usa también css/site.css */
+
+/* ---------- Pantalla de inicio: hero + franja ocupan toda la pantalla ---------- */
+.pantalla-inicio {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--alto-encabezado));   /* alto del encabezado */
+  min-height: calc(100svh - var(--alto-encabezado));  /* mejor en celulares */
+}
+
+.pantalla-inicio .hero {
+  flex: 1;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  min-height: min(76vh, 620px);
+}
+
+.hero-texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 2.5rem 3rem var(--margen);
+}
+
+.hero-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dorado);
+}
+
+.hero-etiqueta::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: var(--dorado);
+}
+
+.hero-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 5.6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.hero-descripcion {
+  max-width: 38ch;
+  margin: 1.75rem 0 2.25rem;
+  color: var(--texto-suave);
+}
+
+.hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+/* Foto: se pega al borde derecho de la pantalla */
+.hero-foto {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 35% 40%, #3a2a1c 0%, transparent 55%),
+    linear-gradient(135deg, #1c1511, #0f0f0f);
+}
+
+.hero-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Baja la foto para que se vea el título "BARBER SHOP" de abajo.
+     50% 50% = centrada; 50% 100% = pegada abajo. Ajusta el segundo número si quieres. */
+  object-position: 50% 26%;
+}
+
+/* Sombra suave abajo para que se lea el texto sobre la foto */
+.hero-foto::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
+
+.hero-foto-pie {
+  position: absolute;
+  left: 1.75rem;
+  bottom: 1.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hero-foto-pie::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--dorado);
+}
+
+/* ---------- Franja de ventajas ---------- */
+.ventajas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding: 1.6rem var(--margen);
+  list-style: none;
+  border-top: 1px solid var(--linea);
+  font-size: 0.85rem;
+}
+
+.ventaja {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.ventaja-icono {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--dorado);
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .hero-texto {
+    padding: 3rem var(--margen);
+  }
+
+  .hero-foto {
+    min-height: 340px;
+  }
+
+  .ventajas {
+    flex-direction: column;
+  }
+
+}

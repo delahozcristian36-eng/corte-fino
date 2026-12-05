@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Elige una contraseña nueva para tu cuenta de Corte Fino.">
+  <title>Nueva contraseña | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="pagina-auth auth-login">
+
+  <!-- Foto a pantalla completa: queda fija detrás de todo el contenido -->
+  <img class="auth-fondo" src="{{ url_for('static', filename='img/auth-registro.jpg') }}" alt="" width="1462" height="918">
+
+  <main class="auth">
+
+    <!-- CENTRO: caja translúcida. Flask recibirá "token", "clave" y "clave2"; debe revisar que el token no haya vencido y que las claves coincidan (cambia action por la ruta real). -->
+    <section class="auth-centro">
+      <form class="auth-caja" action="#" method="post">
+
+        <!-- Logo y encabezado -->
+        <div class="auth-caja-cabecera">
+          <div class="auth-logo">
+            <a class="marca" href="/">
+              <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="2.5"/>
+                <circle cx="6" cy="18" r="2.5"/>
+                <path d="M8 7.5L20 17M8 16.5L20 7"/>
+              </svg>
+              <span class="marca-texto">
+                <span class="marca-nombre">Corte Fino</span>
+                <span class="marca-lema">Barbería</span>
+              </span>
+            </a>
+          </div>
+          <p class="auth-etiqueta">CASI LISTO</p>
+          <h1 class="auth-caja-titulo">Nueva contraseña.</h1>
+          <p class="auth-subtitulo">Elige una contraseña nueva para tu cuenta. Después podrás iniciar sesión con ella.</p>
+        </div>
+
+        <!-- Campos -->
+        <!-- Flask llena este campo con el código (token) que llegó en el enlace del correo -->
+        <input type="hidden" name="token" value="">
+
+        <label for="clave">Contraseña nueva</label>
+        <div class="auth-campo">
+          <input id="clave" name="clave" type="password" autocomplete="new-password" placeholder="Crea tu contraseña" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="Mínimo 8 caracteres, una letra y un número" required>
+        </div>
+
+        <label for="clave2">Repite la contraseña</label>
+        <div class="auth-campo">
+          <input id="clave2" name="clave2" type="password" autocomplete="new-password" placeholder="Escríbela otra vez" minlength="8" required>
+        </div>
+        <p class="auth-ayuda">✓ Mínimo 8 caracteres, una letra y un número</p>
+
+        <button class="auth-boton" type="submit">Guardar contraseña ↗</button>
+        <p class="auth-seguro">Este enlace solo se puede usar una vez.</p>
+
+        <!-- Pie de la caja -->
+        <div class="auth-caja-pie">
+          <p class="auth-cambio">¿Cambiaste de idea? <a href="/login">Volver a iniciar sesión</a></p>
+          <a class="auth-volver" href="/">← Volver a la barbería</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- PIE DE LA PÁGINA -->
+    <footer class="auth-pie">
+      <p class="auth-lema">EL ARTE DE CUIDAR LOS DETALLES</p>
+      <p>© 2026 Corte Fino</p>
+    </footer>
+
+  </main>
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

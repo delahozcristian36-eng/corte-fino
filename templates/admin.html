@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de administración de Corte Fino.">
+  <title>Panel de administración | Corte Fino</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div><a class="brand" href="{{ url_for('index') }}">Corte Fino</a><p class="side-sub">Panel de administración</p></div>
+    <nav class="menu" aria-label="Secciones"><a href="#servicios">Servicios</a><a href="#barberos">Barberos</a><a href="#usuarios">Usuarios</a></nav>
+    <div class="side-foot"><span>Hola, {{ session.get('nombre', 'Administrador') }}</span><a href="{{ url_for('index') }}" class="logout">Ver el sitio</a><a href="{{ url_for('logout') }}" class="logout">Cerrar sesión</a></div>
+  </aside>
+  <main class="main">
+    {% set mensajes = get_flashed_messages(with_categories=true) %}{% if mensajes %}<div class="admin-alertas" role="status" aria-live="polite">{% for categoria, mensaje in mensajes %}<p class="{{ categoria }}">{{ mensaje }}</p>{% endfor %}</div>{% endif %}
+
+    <section id="servicios" class="vista">
+      <header class="vista-head"><div><h1>Servicios</h1><p class="lead">Edita precios, duración, fotos y barberos disponibles.</p></div><a class="btn" href="#m-servicio-nuevo">Nuevo servicio</a></header>
+      <p class="count">{{ servicios|length }} servicios · {{ servicios|selectattr('activo')|list|length }} activos</p>
+      <div class="tabla-wrap"><table class="tabla">
+        <thead><tr><th>Servicio</th><th>Precio</th><th>Duración</th><th>Lo ofrecen</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>{% for servicio in servicios %}
+          <tr>
+            <td data-label="Servicio"><div class="admin-servicio"><img src="{{ url_for('static', filename='img/servicios/' ~ servicio.imagen) if servicio.imagen else url_for('static', filename='img/servicios/clasico.jpg') }}" alt="" loading="lazy"><strong>{{ servicio.nombre }}</strong></div></td>
+            <td data-label="Precio" class="precio">${{ servicio.precio|pesos }}</td>
+            <td data-label="Duración">{{ servicio.duracion_min }} min</td>
+            <td data-label="Lo ofrecen">{% if servicio.ofrecen|length %}{{ servicio.ofrecen|join(', ') }}{% else %}<span class="muted">Sin barberos asignados</span>{% endif %}</td>
+            <td data-label="Estado"><span class="badge {{ 'on' if servicio.activo else 'off' }}">{{ 'Activo' if servicio.activo else 'Inactivo' }}</span></td>
+            <td class="td-acc"><div class="row-acc"><a class="link" href="#m-servicio-{{ servicio.id }}">Editar</a><form class="en-linea" action="{{ url_for('estado_servicio', servicio_id=servicio.id) }}" method="post"><button class="link" type="submit">{{ 'Desactivar' if servicio.activo else 'Activar' }}</button></form><form class="en-linea" action="{{ url_for('eliminar_servicio', servicio_id=servicio.id) }}" method="post"><button class="link peligro" type="submit" value="eliminar">Eliminar</button></form></div></td>
+          </tr>
+        {% else %}<tr><td colspan="6">Todavía no hay servicios. Usa “Nuevo servicio” para crear el primero.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section id="barberos" class="vista">
+      <header class="vista-head"><div><h1>Barberos</h1><p class="lead">Actualiza el equipo y los servicios que puede atender cada barbero.</p></div><a class="btn" href="#m-barbero-nuevo">Nuevo barbero</a></header>
+      <p class="count">{{ barberos|length }} barberos · {{ barberos|selectattr('activo')|list|length }} activos</p>
+      <div class="tabla-wrap"><table class="tabla">
+        <thead><tr><th>Barbero</th><th>Contacto</th><th>Servicios</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>{% for barbero in barberos %}
+          <tr>
+            <td data-label="Barbero"><strong>{{ barbero.nombre }} {{ barbero.apellido }}</strong><small>{{ barbero.especialidad or 'Sin especialidad' }}</small></td>
+            <td data-label="Contacto">{{ barbero.correo }}<small>{{ barbero.telefono or 'Sin teléfono' }}</small></td>
+            <td data-label="Servicios">{% for servicio in barbero.servicios %}<span class="tag">{{ servicio.nombre }}</span>{% else %}<span class="muted">Sin servicios</span>{% endfor %}</td>
+            <td data-label="Estado"><span class="badge {{ 'on' if barbero.activo else 'off' }}">{{ 'Activo' if barbero.activo else 'Inactivo' }}</span></td>
+            <td class="td-acc"><div class="row-acc"><a class="link" href="#m-barbero-{{ barbero.id }}">Editar</a><form class="en-linea" action="{{ url_for('estado_barbero', barbero_id=barbero.id) }}" method="post"><button class="link" type="submit">{{ 'Desactivar' if barbero.activo else 'Activar' }}</button></form><form class="en-linea" action="{{ url_for('eliminar_barbero', barbero_id=barbero.id) }}" method="post"><button class="link peligro" type="submit" value="eliminar">Eliminar</button></form></div></td>
+          </tr>
+        {% else %}<tr><td colspan="5">Todavía no hay barberos registrados.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section id="usuarios" class="vista">
+      <header class="vista-head"><div><h1>Usuarios</h1><p class="lead">Cuentas registradas en la plataforma.</p></div></header>
+      <p class="count">{{ usuarios|length }} usuarios registrados</p>
+      <div class="tabla-wrap"><table class="tabla">
+        <thead><tr><th>Nombre</th><th>Contacto</th><th>Rol</th><th>Estado</th><th>Puntos</th><th>Registro</th><th>Acciones</th></tr></thead>
+        <tbody>{% for usuario in usuarios %}<tr>
+          <td data-label="Nombre"><strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong></td>
+          <td data-label="Contacto">{{ usuario.correo }}<small>{{ usuario.telefono or 'Sin teléfono' }}</small></td>
+          <td data-label="Rol">
+  <form class="rol-form en-linea" action="{{ url_for('cambiar_rol', usuario_id=usuario.id) }}" method="post">
+    <select name="rol" {{ 'disabled' if usuario.id == session.get('usuario_id') }}>
+      {% for r in ['cliente', 'barbero', 'admin'] %}
+      <option value="{{ r }}" {{ 'selected' if usuario.rol == r }}>{{ r|capitalize }}</option>
+      {% endfor %}
+    </select>
+    {% if usuario.id != session.get('usuario_id') %}<button class="link" type="submit">Guardar</button>{% endif %}
+  </form>
+</td>
+          <td data-label="Estado"><span class="badge {{ 'on' if usuario.activo else 'off' }}">{{ 'Activo' if usuario.activo else 'Inactivo' }}</span></td>
+          <td data-label="Puntos"><strong>{{ usuario.puntos }}</strong></td>
+          <td data-label="Registro">{{ (usuario.fecha_registro|fecha) if usuario.fecha_registro else '—' }}</td>
+          <td class="td-acc"><a class="link" href="#m-usuario-editar-{{ usuario.id }}">Editar</a> <a class="link" href="#m-usuario-puntos-{{ usuario.id }}">Puntos</a>{% if usuario.id != session.get('usuario_id') %} <form class="en-linea" action="{{ url_for('estado_usuario', usuario_id=usuario.id) }}" method="post"><button class="link" type="submit">{{ 'Desactivar' if usuario.activo else 'Activar' }}</button></form> <form class="en-linea" action="{{ url_for('eliminar_usuario', usuario_id=usuario.id) }}" method="post"><button class="link peligro" type="submit" value="eliminar">Eliminar</button></form>{% endif %}</td>
+        </tr>{% else %}<tr><td colspan="7">Todavía no hay usuarios registrados.</td></tr>{% endfor %}</tbody>
+      </table></div>
+
+      <h2 class="sub-seccion">Reglas de puntos</h2>
+      <form class="reglas-form" action="{{ url_for('reglas_puntos') }}" method="post">
+        <label>Puntos por cita completada<input type="number" name="por_cita" min="1" max="1000" value="{{ puntos_cfg.por_cita }}" required></label>
+        <label>Puntos que cuesta un canje<input type="number" name="canje" min="1" max="100000" value="{{ puntos_cfg.canje }}" required></label>
+        <label>Descuento por canje (COP)<input type="number" name="valor" min="0" max="10000000" value="{{ puntos_cfg.valor }}" required></label>
+        <button type="submit" class="btn">Guardar reglas</button>
+      </form>
+
+      <h2 class="sub-seccion">Canjes de clientes</h2>
+      <p class="count">Cuando un cliente te muestre su código, búscalo aquí y márcalo como usado para que no se pueda reutilizar.</p>
+      <div class="tabla-wrap"><table class="tabla">
+        <thead><tr><th>Código</th><th>Cliente</th><th>Puntos</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>{% for canje in canjes %}<tr>
+          <td data-label="Código"><strong>{{ canje.codigo }}</strong></td>
+          <td data-label="Cliente">{{ canje.nombre }} {{ canje.apellido }}</td>
+          <td data-label="Puntos">{{ canje.puntos }}</td>
+          <td data-label="Fecha">{{ canje.fecha|fecha }}</td>
+          <td data-label="Estado"><span class="badge {{ 'off' if canje.usado_en else 'on' }}">{{ 'Usado' if canje.usado_en else 'Pendiente' }}</span></td>
+          <td class="td-acc">{% if not canje.usado_en %}<form class="en-linea" action="{{ url_for('usar_canje', movimiento_id=canje.id) }}" method="post"><button class="link" type="submit">Marcar como usado</button></form>{% else %}<span class="muted">{{ canje.usado_en|fecha }}</span>{% endif %}</td>
+        </tr>{% else %}<tr><td colspan="6">Todavía no hay canjes.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+{% for usuario in usuarios %}<div class="modal" id="m-usuario-editar-{{ usuario.id }}"><a class="modal-fondo" href="#usuarios" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('editar_usuario', usuario_id=usuario.id) }}" method="post" role="dialog" aria-modal="true">
+    <h2>Editar usuario</h2>
+    <div class="duo"><label>Nombre<input type="text" name="nombre" maxlength="60" value="{{ usuario.nombre }}" required></label><label>Apellidos<input type="text" name="apellido" maxlength="60" value="{{ usuario.apellido }}" required></label></div>
+    <div class="duo"><label>Correo electrónico<input type="email" name="correo" maxlength="120" value="{{ usuario.correo }}" required></label><label>Teléfono<input type="tel" name="telefono" maxlength="20" value="{{ usuario.telefono or '' }}"></label></div>
+    <label>Nueva contraseña <span class="opt">Opcional; mínimo 8 caracteres. Déjalo vacío para no cambiarla.</span><input type="password" name="clave" minlength="8" autocomplete="new-password"></label>
+    <div class="acciones"><a class="btn btn-ghost" href="#usuarios">Cancelar</a><button type="submit" class="btn">Guardar cambios</button></div>
+  </form>
+</div>
+<div class="modal" id="m-usuario-puntos-{{ usuario.id }}"><a class="modal-fondo" href="#usuarios" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('ajustar_puntos', usuario_id=usuario.id) }}" method="post" role="dialog" aria-modal="true">
+    <h2>Puntos de {{ usuario.nombre }} {{ usuario.apellido }}</h2>
+    <p class="lead">Saldo actual: <strong>{{ usuario.puntos }}</strong> puntos.</p>
+    <label>Cantidad <span class="opt">Positiva para dar, negativa para quitar (ej. 20 o -10).</span><input type="number" name="cantidad" step="1" required></label>
+    <label>Motivo<input type="text" name="motivo" maxlength="120" placeholder="Ej.: Bono de cumpleaños, corrección" required></label>
+    <div class="acciones"><a class="btn btn-ghost" href="#usuarios">Cancelar</a><button type="submit" class="btn">Aplicar</button></div>
+  </form>
+</div>{% endfor %}
+
+<div class="modal" id="m-servicio-nuevo"><a class="modal-fondo" href="#servicios" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('guardar_servicio') }}" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true">
+    <h2>Nuevo servicio</h2><input type="hidden" name="id" value="">
+    <label>Nombre del servicio<input type="text" name="nombre" maxlength="60" required></label>
+    <div class="duo"><label>Precio (COP)<input type="number" name="precio" min="1" max="10000000" required></label><label>Duración (minutos)<input type="number" name="duracion" min="5" max="600" required></label></div>
+    <label>Descripción<input type="text" name="descripcion" maxlength="255"></label>
+    <label>Imagen del servicio <span class="opt">JPG, PNG o WEBP; máximo 5 MB</span><input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
+    <fieldset class="checks"><legend>Barberos que ofrecen este servicio</legend>{% for barbero in barberos|selectattr('activo') %}<label class="check"><input type="checkbox" name="barberos" value="{{ barbero.id }}"> {{ barbero.nombre }} {{ barbero.apellido }}</label>{% else %}<p class="muted">Primero crea un barbero activo.</p>{% endfor %}</fieldset>
+    <label class="check"><input type="checkbox" name="activo" checked> Disponible para reservar</label>
+    <div class="acciones"><a class="btn btn-ghost" href="#servicios">Cancelar</a><button type="submit" class="btn">Guardar servicio</button></div>
+  </form>
+</div>
+
+{% for servicio in servicios %}<div class="modal" id="m-servicio-{{ servicio.id }}"><a class="modal-fondo" href="#servicios" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('guardar_servicio') }}" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true">
+    <h2>Editar servicio</h2><input type="hidden" name="id" value="{{ servicio.id }}">
+    <label>Nombre del servicio<input type="text" name="nombre" maxlength="60" value="{{ servicio.nombre }}" required></label>
+    <div class="duo"><label>Precio (COP)<input type="number" name="precio" min="1" max="10000000" value="{{ servicio.precio|int }}" required></label><label>Duración (minutos)<input type="number" name="duracion" min="5" max="600" value="{{ servicio.duracion_min }}" required></label></div>
+    <label>Descripción<input type="text" name="descripcion" maxlength="255" value="{{ servicio.descripcion or '' }}"></label>
+    {% if servicio.imagen %}<img class="admin-preview" src="{{ url_for('static', filename='img/servicios/' ~ servicio.imagen) }}" alt="Imagen actual de {{ servicio.nombre }}">{% endif %}
+    <label>Cambiar imagen <span class="opt">Déjalo vacío para conservar la actual.</span><input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
+    <fieldset class="checks"><legend>Barberos que ofrecen este servicio</legend>{% for barbero in barberos|selectattr('activo') %}<label class="check"><input type="checkbox" name="barberos" value="{{ barbero.id }}" {{ 'checked' if barbero.id|string in servicio_barbero_ids[servicio.id] }}> {{ barbero.nombre }} {{ barbero.apellido }}</label>{% endfor %}</fieldset>
+    <label class="check"><input type="checkbox" name="activo" {{ 'checked' if servicio.activo }}> Disponible para reservar</label>
+    <div class="acciones"><a class="btn btn-ghost" href="#servicios">Cancelar</a><button type="submit" class="btn">Guardar cambios</button></div>
+  </form>
+</div>{% endfor %}
+
+<div class="modal" id="m-barbero-nuevo"><a class="modal-fondo" href="#barberos" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('guardar_barbero') }}" method="post" role="dialog" aria-modal="true">
+    <h2>Nuevo barbero</h2><input type="hidden" name="id" value="">
+    <label>Nombre y apellido<input type="text" name="nombre" maxlength="100" required></label>
+    <div class="duo"><label>Correo electrónico<input type="email" name="correo" required></label><label>Teléfono<input type="tel" name="telefono"></label></div>
+    <label>Especialidad<input type="text" name="especialidad" maxlength="60"></label>
+    <label>Contraseña (mínimo 8 caracteres)<input type="password" name="clave" minlength="8" required></label>
+    <fieldset class="checks"><legend>Servicios que ofrece</legend>{% for servicio in usuarios_servicios %}<label class="check"><input type="checkbox" name="servicios" value="{{ servicio.id }}"> {{ servicio.nombre }}</label>{% else %}<p class="muted">Primero crea un servicio activo.</p>{% endfor %}</fieldset>
+    <label class="check"><input type="checkbox" name="activo" checked> Activo</label>
+    <div class="acciones"><a class="btn btn-ghost" href="#barberos">Cancelar</a><button type="submit" class="btn">Crear barbero</button></div>
+  </form>
+</div>
+
+{% for barbero in barberos %}<div class="modal" id="m-barbero-{{ barbero.id }}"><a class="modal-fondo" href="#barberos" aria-label="Cerrar"></a>
+  <form class="modal-caja" action="{{ url_for('guardar_barbero') }}" method="post" role="dialog" aria-modal="true">
+    <h2>Editar barbero</h2><input type="hidden" name="id" value="{{ barbero.id }}">
+    <label>Nombre y apellido<input type="text" name="nombre" maxlength="100" value="{{ barbero.nombre }} {{ barbero.apellido }}" required></label>
+    <div class="duo"><label>Correo electrónico<input type="email" name="correo" value="{{ barbero.correo }}" required></label><label>Teléfono<input type="tel" name="telefono" value="{{ barbero.telefono or '' }}"></label></div>
+    <label>Especialidad<input type="text" name="especialidad" maxlength="60" value="{{ barbero.especialidad or '' }}"></label>
+    <label>Nueva contraseña <span class="opt">Opcional; mínimo 8 caracteres.</span><input type="password" name="clave" minlength="8"></label>
+    <fieldset class="checks"><legend>Servicios que ofrece</legend>{% for servicio in usuarios_servicios %}<label class="check"><input type="checkbox" name="servicios" value="{{ servicio.id }}" {{ 'checked' if servicio.id|string in barbero.servicio_ids }}> {{ servicio.nombre }}</label>{% endfor %}</fieldset>
+    <label class="check"><input type="checkbox" name="activo" {{ 'checked' if barbero.activo }}> Activo</label>
+    <div class="acciones"><a class="btn btn-ghost" href="#barberos">Cancelar</a><button type="submit" class="btn">Guardar cambios</button></div>
+  </form>
+</div>{% endfor %}
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</body>
+</html>

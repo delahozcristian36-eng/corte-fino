@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel del barbero de Corte Fino: tus citas del día.">
+  <title>Agenda del barbero | Corte Fino</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23b8975a%27 stroke-width=%271.6%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%272.5%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%272.5%27/%3E%3Cpath d=%27M8 7.5L20 17M8 16.5L20 7%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agenda-barbero.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mis-citas.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ENCABEZADO: el menú del celular funciona solo con CSS (casilla oculta + etiqueta) -->
+  <header class="encabezado">
+    <a class="marca" href="/">
+      <svg class="marca-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5"/>
+        <circle cx="6" cy="18" r="2.5"/>
+        <path d="M8 7.5L20 17M8 16.5L20 7"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Corte Fino</span>
+        <span class="marca-lema">Barbería</span>
+      </span>
+    </a>
+
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Abrir o cerrar el menú">
+    <label class="menu-boton" for="menu-check" aria-hidden="true">
+      <svg class="icono-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </label>
+
+    <div class="encabezado-nav">
+      <nav class="menu" aria-label="Principal">
+        <a href="/">Inicio</a>
+        <a href="/barberos">Barberos</a>
+        <a class="activo" aria-current="page" href="/agenda">Mi agenda</a>
+      </nav>
+      <div class="acceso">
+        {% include "_acceso_sesion.html" %}
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="agenda">
+    <div class="agenda-cabecera">
+      <p class="hero-etiqueta">Panel del barbero</p>
+      <h1 class="agenda-titulo">Mi agenda</h1>
+      <p class="agenda-intro">
+        Tus citas programadas para el día. Al marcar una cita como completada,
+        el cliente recibe {{ puntos_cfg.por_cita }} puntos de fidelidad.
+      </p>
+    </div>
+
+    {% for mensaje in get_flashed_messages() %}
+      <p class="aviso" role="status">{{ mensaje }}</p>
+    {% endfor %}
+
+    <div class="panel">
+      <div class="barra-dia">
+        <p class="dia-actual">{{ dia }}</p>
+        <p class="barbero-activo">Barbero: <strong>{{ barbero }}</strong></p>
+      </div>
+
+      <form class="selector-dia" action="/agenda" method="get">
+        <a class="accion" href="/agenda?fecha={{ dia_anterior }}">← Día anterior</a>
+        <input type="date" name="fecha" value="{{ fecha }}" aria-label="Elegir fecha">
+        <button class="accion" type="submit">Ir</button>
+        {% if not es_hoy %}<a class="accion" href="/agenda">Hoy</a>{% endif %}
+        <a class="accion" href="/agenda?fecha={{ dia_siguiente }}">Día siguiente →</a>
+      </form>
+
+      <ul class="resumen">
+        <li class="resumen-item"><span class="resumen-valor">{{ total }}</span><span class="resumen-etiqueta">Citas del día</span></li>
+        <li class="resumen-item"><span class="resumen-valor">{{ completadas }}</span><span class="resumen-etiqueta">Completadas</span></li>
+        <li class="resumen-item"><span class="resumen-valor">{{ por_atender }}</span><span class="resumen-etiqueta">Por atender</span></li>
+        <li class="resumen-item"><span class="resumen-valor">{{ proxima.inicio|hora if proxima else '—' }}</span><span class="resumen-etiqueta">Próxima cita</span></li>
+      </ul>
+
+      {% if citas %}
+      <ol class="horario">
+        {% for c in citas %}
+        <li class="franja">
+          <span class="franja-hora">{{ c.inicio|hora }}</span>
+          <article class="cita cita-{{ c.estado }}">
+            <div class="cita-cabecera">
+              <h2 class="cita-cliente">{{ c.cliente }} {{ c.cliente_apellido }}</h2>
+              <span class="estado estado-{{ c.estado }}">{{ c.estado|capitalize }}</span>
+            </div>
+            <p class="cita-detalle">{{ c.servicio }}, {{ c.duracion_min }} min</p>
+            {% if c.telefono %}<p class="cita-detalle">Teléfono {{ c.telefono }}</p>{% endif %}
+            {% if c.estado == 'cancelada' %}<p class="cita-detalle">Cancelada por {{ 'el cliente' if c.cancelada_por == 'cliente' else 'la barbería' }}</p>{% endif %}
+            {% if c.estado == 'confirmada' %}
+            <form class="cita-acciones" action="/agenda/{{ c.cita_id }}/completar" method="post"
+                  data-confirm="¿Marcar la cita de {{ c.cliente }} {{ c.cliente_apellido }} como completada? El cliente recibirá {{ puntos_cfg.por_cita }} puntos de fidelidad.">
+              <button class="accion accion-principal" type="submit">Marcar como completada</button>
+            </form>
+            {% endif %}
+          </article>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="sin-citas">No tienes citas {{ "para hoy" if es_hoy else "este día" }}.</p>
+      {% endif %}
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</body>
+</html>

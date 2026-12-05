@@ -1,0 +1,39 @@
+/* Páginas legales (términos y privacidad) */
+.legal {
+  width: min(760px, 100% - 2 * var(--margen));
+  margin: 0 auto;
+  padding: 3rem 0 4rem;
+}
+
+.legal h1 {
+  margin: 0 0 1.5rem;
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.legal h2 {
+  margin: 2rem 0 0.4rem;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--dorado-claro);
+}
+
+.legal p {
+  margin: 0.4rem 0;
+  color: var(--texto-suave);
+}
+
+.legal .aviso {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--dorado);
+  border-radius: 6px;
+  color: var(--texto);
+}
+
+.legal .fecha {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
