@@ -186,7 +186,8 @@ app.get(RUTAS.servicios, ah(async (req, res) => {
 }));
 
 async function cargarBarberos(activos = true) {
-  const condicion = activos ? "WHERE b.activo AND u.activo" : "";
+  // Solo cuentas con rol barbero: si el admin cambió a alguien a cliente, deja de aparecer como barbero
+  const condicion = activos ? "WHERE u.rol = 'barbero' AND b.activo AND u.activo" : "WHERE u.rol = 'barbero'";
   const barberos = await consultar(
     `SELECT b.id, b.usuario_id, u.nombre, u.apellido, u.correo, u.telefono,
             b.especialidad, b.descripcion, b.activo
@@ -776,10 +777,10 @@ async function eliminarCuenta(con, usuarioId, sesionId) {
   await con.query("DELETE FROM usuario WHERE id = ?", [usuarioId]);           // puntos y tokens en cascada
 }
 
-async function responderEliminar(req, res, accion, volver) {
+async function responderEliminar(req, res, accion, volver, mensaje = "Eliminado correctamente.") {
   try {
     await transaccion(accion);
-    flash(req, "Eliminado correctamente.", "success");
+    flash(req, mensaje, "success");
   } catch (e) {
     if (e instanceof ErrorUsuario) flash(req, e.message, "error");
     else if (esDuplicadoOReferencia(e)) flash(req, "No se puede eliminar: hay datos que dependen de este registro. Usa “Desactivar”.", "error");
@@ -793,8 +794,13 @@ app.post(RUTAS.eliminar_barbero, requiereRol("admin"), ah(async (req, res) => {
   await responderEliminar(req, res, async (con) => {
     const [filas] = await con.query("SELECT usuario_id FROM barbero WHERE id = ?", [barberoId]);
     if (!filas.length) throw new ErrorUsuario("No encontré ese barbero.");
-    await eliminarCuenta(con, filas[0].usuario_id, req.session.usuario_id);
-  }, RUTAS.admin + "#barberos");
+    const usuarioId = filas[0].usuario_id;
+    const [citas] = await con.query("SELECT 1 FROM cita WHERE barbero_id = ? LIMIT 1", [barberoId]);
+    if (citas.length) throw new ErrorUsuario("Este barbero tiene citas registradas y no se puede eliminar. Usa “Desactivar”.");
+    // Solo se quita el perfil de barbero; la cuenta sigue existiendo como cliente (se borra desde la pestaña Usuarios)
+    await con.query("DELETE FROM barbero WHERE id = ?", [barberoId]);   // barbero_servicio en cascada
+    await con.query("UPDATE usuario SET rol = 'cliente' WHERE id = ? AND rol = 'barbero'", [usuarioId]);
+  }, RUTAS.admin + "#barberos", "Barbero eliminado de la lista. Su cuenta sigue existiendo como cliente (puedes borrarla en Usuarios).");
 }));
 
 app.post(RUTAS.eliminar_usuario, requiereRol("admin"), ah(async (req, res) => {
@@ -858,6 +864,22 @@ app.post(RUTAS.usar_canje, requiereRol("admin"), ah(async (req, res) => {
   res.redirect(RUTAS.admin + "#usuarios");
 }));
 
+// Primer despliegue: si no existe ningún administrador y hay una variable ADMIN_CLAVE, crea al admin.
+// Úsalo cuando no puedes ejecutar "npm run inicializar" (por ejemplo en Railway). Después BORRA la variable ADMIN_CLAVE.
+async function crearAdminSiFalta() {
+  const clave = process.env.ADMIN_CLAVE;
+  if (!clave) return;
+  const hay = await uno("SELECT 1 AS existe FROM usuario WHERE rol = 'admin' LIMIT 1");
+  if (hay) return;
+  if (clave.length < 8) { console.error("ADMIN_CLAVE debe tener al menos 8 caracteres. No se creó el administrador."); return; }
+  const correo = (process.env.ADMIN_CORREO || "admin@cortefino.com").trim().toLowerCase();
+  await ejecutar(
+    "INSERT INTO usuario (nombre, apellido, correo, telefono, clave_hash, rol) VALUES (?, ?, ?, ?, ?, 'admin')",
+    ["Administrador", "Corte Fino", correo, "300 000 0000", await bcrypt.hash(clave, 10)]
+  );
+  console.log(`Administrador creado: ${correo}. Ahora borra la variable ADMIN_CLAVE de Railway.`);
+}
+
 // ---------- Errores ----------
 app.use((req, res) => res.status(404).send("Página no encontrada"));
 app.use((error, req, res, next) => {   // eslint-disable-line no-unused-vars
@@ -869,6 +891,7 @@ if (require.main === module) {
   const puerto = Number(process.env.PORT || 3000);
   crearTablasSiFaltan(pool)               // si la base está vacía (primer despliegue), crea las tablas
     .then(() => migrarPuntos())
+    .then(() => crearAdminSiFalta())
     .catch((e) => console.error("No pude preparar la base de datos para los puntos:", e.message))
     .then(() => app.listen(puerto, () => console.log(`Corte Fino en http://localhost:${puerto}`)));
 }
