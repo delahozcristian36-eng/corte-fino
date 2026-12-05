@@ -10,7 +10,8 @@ const cookieSession = require("cookie-session");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 
-const { consultar, uno, ejecutar, transaccion } = require("./db");
+const { pool, consultar, uno, ejecutar, transaccion } = require("./db");
+const { crearTablasSiFaltan } = require("./crear_bd");
 
 const SECRET_KEY = process.env.SECRET_KEY;
 if (!SECRET_KEY) {
@@ -866,7 +867,8 @@ app.use((error, req, res, next) => {   // eslint-disable-line no-unused-vars
 
 if (require.main === module) {
   const puerto = Number(process.env.PORT || 3000);
-  migrarPuntos()
+  crearTablasSiFaltan(pool)               // si la base está vacía (primer despliegue), crea las tablas
+    .then(() => migrarPuntos())
     .catch((e) => console.error("No pude preparar la base de datos para los puntos:", e.message))
     .then(() => app.listen(puerto, () => console.log(`Corte Fino en http://localhost:${puerto}`)));
 }
