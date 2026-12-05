@@ -407,3 +407,6 @@ input[type="file"] { width: 100%; padding: .6rem; color: var(--gris); background
 .enlace-recuperacion p { margin: 0 0 .75rem; }
 .enlace-fila { display: flex; flex-wrap: wrap; gap: .5rem; }
 .enlace-fila input { flex: 1 1 18rem; min-width: 0; }
+
+.enlace-recuperacion { position: relative; }
+.enlace-cerrar { float: right; margin: 0 0 .5rem .75rem; background: none; border: 1px solid currentColor; border-radius: 4px; color: inherit; padding: .2rem .6rem; cursor: pointer; font: inherit; font-size: .85rem; }

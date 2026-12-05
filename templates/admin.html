@@ -53,7 +53,8 @@
     </section>
 
     <section id="usuarios" class="vista">
-      {% if enlace %}<div class="enlace-recuperacion" role="status">
+      {% if enlace %}<div class="enlace-recuperacion" id="enlace-caja" role="status">
+        <button type="button" class="enlace-cerrar" data-cerrar="#enlace-caja" aria-label="Cerrar">Cerrar ✕</button>
         <p><strong>Enlace de recuperación para {{ enlace.nombre }}.</strong> Vale 24 horas y se puede usar una sola vez. Cópialo y envíaselo; no se vuelve a mostrar.</p>
         <div class="enlace-fila"><input type="text" id="enlace-url" value="{{ enlace.url }}" readonly aria-label="Enlace de recuperación"><button type="button" class="btn" data-copiar="#enlace-url">Copiar</button><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ ('Hola ' ~ enlace.nombre ~ ', usa este enlace para crear tu nueva contraseña de Corte Fino (vale 24 horas): ' ~ enlace.url)|urlencode }}">Enviar por WhatsApp</a></div>
       </div>{% endif %}

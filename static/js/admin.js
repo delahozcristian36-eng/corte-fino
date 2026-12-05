@@ -122,3 +122,14 @@
     });
   });
 })();
+
+/* Botón "Cerrar" del enlace de recuperación */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-cerrar]').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      var caja = document.querySelector(boton.getAttribute('data-cerrar'));
+      if (caja) caja.remove();
+    });
+  });
+})();
