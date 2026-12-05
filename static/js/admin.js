@@ -107,3 +107,18 @@
     window.setTimeout(ocultar, 6000);
   });
 })();
+
+/* Botón "Copiar" del enlace de recuperación */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-copiar]').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      var campo = document.querySelector(boton.getAttribute('data-copiar'));
+      if (!campo) return;
+      campo.select();
+      var listo = function () { boton.textContent = '¡Copiado!'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(campo.value).then(listo, function () { document.execCommand('copy'); listo(); });
+      else { document.execCommand('copy'); listo(); }
+    });
+  });
+})();

@@ -401,3 +401,9 @@ input[type="file"] { width: 100%; padding: .6rem; color: var(--gris); background
 .reglas-form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
 .reglas-form label { display: grid; gap: .35rem; color: var(--gris); font-size: .9rem; }
 .reglas-form input { width: 11rem; }
+
+/* Enlace de recuperación de contraseña (pestaña Usuarios) */
+.enlace-recuperacion { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--linea, #3a3a3a); border-radius: 6px; }
+.enlace-recuperacion p { margin: 0 0 .75rem; }
+.enlace-fila { display: flex; flex-wrap: wrap; gap: .5rem; }
+.enlace-fila input { flex: 1 1 18rem; min-width: 0; }

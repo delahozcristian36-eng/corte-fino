@@ -20,9 +20,11 @@
 
   <main class="auth">
 
+    {% set mensajes = get_flashed_messages() %}{% if mensajes %}<div class="flash-mensajes" role="status" aria-live="polite">{% for mensaje in mensajes %}<p>{{ mensaje }}</p>{% endfor %}</div>{% endif %}
+
     <!-- CENTRO: caja translúcida. Flask recibirá "token", "clave" y "clave2"; debe revisar que el token no haya vencido y que las claves coincidan (cambia action por la ruta real). -->
     <section class="auth-centro">
-      <form class="auth-caja" action="#" method="post">
+      <form class="auth-caja" action="/restablecer-contrasena" method="post">
 
         <!-- Logo y encabezado -->
         <div class="auth-caja-cabecera">
@@ -46,7 +48,7 @@
 
         <!-- Campos -->
         <!-- Flask llena este campo con el código (token) que llegó en el enlace del correo -->
-        <input type="hidden" name="token" value="">
+        <input type="hidden" name="token" value="{{ token }}">
 
         <label for="clave">Contraseña nueva</label>
         <div class="auth-campo">
@@ -59,7 +61,7 @@
         </div>
         <p class="auth-ayuda">✓ Mínimo 8 caracteres, una letra y un número</p>
 
-        <button class="auth-boton" type="submit">Guardar contraseña ↗</button>
+        <button class="auth-boton" type="submit"{% if not valido %} disabled{% endif %}>Guardar contraseña ↗</button>
         <p class="auth-seguro">Este enlace solo se puede usar una vez.</p>
 
         <!-- Pie de la caja -->

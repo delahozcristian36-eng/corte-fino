@@ -46,6 +46,7 @@ const RUTAS = {
   cambiar_rol: "/admin/usuarios/:usuario_id/rol",
   estado_barbero: "/admin/barberos/:barbero_id/estado",
   estado_usuario: "/admin/usuarios/:usuario_id/estado",
+  enlace_recuperacion: "/admin/usuarios/:usuario_id/enlace",
   editar_usuario: "/admin/usuarios/:usuario_id/editar",
   ajustar_puntos: "/admin/usuarios/:usuario_id/puntos",
   reglas_puntos: "/admin/puntos/reglas",
@@ -463,7 +464,37 @@ app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
 app.get(RUTAS.terminos, (req, res) => res.render("terminos.html"));
 app.get(RUTAS.privacidad, (req, res) => res.render("privacidad.html"));
 app.get(RUTAS.olvide_contrasena, (req, res) => res.render("olvide-contrasena.html"));
-app.get(RUTAS.restablecer_contrasena, (req, res) => res.render("restablecer-contrasena.html"));
+// Recuperar contraseña SIN correo: el admin genera un enlace desde Usuarios y se lo envía al cliente (por ejemplo, por WhatsApp).
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+app.get(RUTAS.restablecer_contrasena, ah(async (req, res) => {
+  const token = String(req.query.token || "");
+  const fila = token && await uno(
+    "SELECT id FROM token_recuperacion WHERE token_hash = ? AND NOT usado AND expira > NOW()", [hashToken(token)]);
+  if (!fila) flash(req, "Este enlace no es válido o ya venció. Pide uno nuevo a la barbería.");
+  res.render("restablecer-contrasena.html", { token: fila ? token : "", valido: Boolean(fila) });
+}));
+
+app.post(RUTAS.restablecer_contrasena, ah(async (req, res) => {
+  const token = String(req.body.token || "");
+  const clave = String(req.body.clave || "");
+  const volver = () => res.redirect(`${RUTAS.restablecer_contrasena}?token=${encodeURIComponent(token)}`);
+  if (clave.length < 8) { flash(req, "La contraseña debe tener mínimo 8 caracteres."); return volver(); }
+  if (clave !== String(req.body.clave2 || "")) { flash(req, "Las contraseñas no coinciden."); return volver(); }
+  const hash = await bcrypt.hash(clave, 10);
+  const cambiada = await transaccion(async (con) => {
+    const [filas] = await con.query(
+      "SELECT id, usuario_id FROM token_recuperacion WHERE token_hash = ? AND NOT usado AND expira > NOW() FOR UPDATE",
+      [hashToken(token)]);
+    if (!filas.length) return false;
+    await con.query("UPDATE usuario SET clave_hash = ? WHERE id = ?", [hash, filas[0].usuario_id]);
+    await con.query("UPDATE token_recuperacion SET usado = TRUE WHERE usuario_id = ?", [filas[0].usuario_id]);
+    return true;
+  });
+  if (!cambiada) { flash(req, "Este enlace no es válido o ya venció. Pide uno nuevo a la barbería."); return volver(); }
+  flash(req, "Contraseña actualizada. Ya puedes iniciar sesión.");
+  res.redirect(RUTAS.login);
+}));
 app.get(RUTAS.perfil_barbero, (req, res) => res.render("perfil-barbero.html"));
 
 // ---------- Panel de administración ----------
@@ -511,7 +542,9 @@ app.get(RUTAS.admin, requiereRol("admin"), ah(async (req, res) => {
      WHERE m.puntos < 0 AND m.cita_id IS NULL AND (m.motivo IS NULL OR m.motivo = 'Canje')
      ORDER BY (m.usado_en IS NOT NULL), m.fecha DESC, m.id DESC LIMIT 100`);
   for (const c of canjes) c.codigo = `CF-${String(c.id).padStart(5, "0")}`;
-  res.render("admin.html", { servicios, barberos, usuarios, usuarios_servicios, servicio_barbero_ids, canjes });
+  const enlace = req.session.enlace_recuperacion || null;
+  req.session.enlace_recuperacion = null;    // se muestra una sola vez
+  res.render("admin.html", { servicios, barberos, usuarios, usuarios_servicios, servicio_barbero_ids, canjes, enlace });
 }));
 
 function subirImagen(req, res, next) {
@@ -695,6 +728,28 @@ app.post(RUTAS.cambiar_rol, requiereRol("admin"), ah(async (req, res) => {
       }
     });
     flash(req, "Rol actualizado.", "success");
+  }
+  res.redirect(RUTAS.admin + "#usuarios");
+}));
+
+app.post(RUTAS.enlace_recuperacion, requiereRol("admin"), ah(async (req, res) => {
+  const id = Number(req.params.usuario_id);
+  const usuario = await uno("SELECT id, nombre, apellido FROM usuario WHERE id = ?", [id]);
+  if (!usuario) {
+    flash(req, "No encontré ese usuario.", "error");
+  } else {
+    const token = crypto.randomBytes(32).toString("hex");
+    await transaccion(async (con) => {
+      await con.query("UPDATE token_recuperacion SET usado = TRUE WHERE usuario_id = ?", [id]);   // el enlace anterior deja de servir
+      await con.query(
+        "INSERT INTO token_recuperacion (usuario_id, token_hash, expira) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))",
+        [id, hashToken(token)]);
+    });
+    // Se guarda en la sesión para mostrarlo una sola vez en el panel (el token no se guarda en claro en la base de datos)
+    req.session.enlace_recuperacion = {
+      nombre: `${usuario.nombre} ${usuario.apellido}`,
+      url: `${req.protocol}://${req.get("host")}${RUTAS.restablecer_contrasena}?token=${token}`,
+    };
   }
   res.redirect(RUTAS.admin + "#usuarios");
 }));

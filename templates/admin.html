@@ -53,6 +53,10 @@
     </section>
 
     <section id="usuarios" class="vista">
+      {% if enlace %}<div class="enlace-recuperacion" role="status">
+        <p><strong>Enlace de recuperación para {{ enlace.nombre }}.</strong> Vale 24 horas y se puede usar una sola vez. Cópialo y envíaselo; no se vuelve a mostrar.</p>
+        <div class="enlace-fila"><input type="text" id="enlace-url" value="{{ enlace.url }}" readonly aria-label="Enlace de recuperación"><button type="button" class="btn" data-copiar="#enlace-url">Copiar</button><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ ('Hola ' ~ enlace.nombre ~ ', usa este enlace para crear tu nueva contraseña de Corte Fino (vale 24 horas): ' ~ enlace.url)|urlencode }}">Enviar por WhatsApp</a></div>
+      </div>{% endif %}
       <header class="vista-head"><div><h1>Usuarios</h1><p class="lead">Cuentas registradas en la plataforma.</p></div></header>
       <p class="count">{{ usuarios|length }} usuarios registrados</p>
       <div class="tabla-wrap"><table class="tabla">
@@ -73,7 +77,7 @@
           <td data-label="Estado"><span class="badge {{ 'on' if usuario.activo else 'off' }}">{{ 'Activo' if usuario.activo else 'Inactivo' }}</span></td>
           <td data-label="Puntos"><strong>{{ usuario.puntos }}</strong></td>
           <td data-label="Registro">{{ (usuario.fecha_registro|fecha) if usuario.fecha_registro else '—' }}</td>
-          <td class="td-acc"><a class="link" href="#m-usuario-editar-{{ usuario.id }}">Editar</a> <a class="link" href="#m-usuario-puntos-{{ usuario.id }}">Puntos</a>{% if usuario.id != session.get('usuario_id') %} <form class="en-linea" action="{{ url_for('estado_usuario', usuario_id=usuario.id) }}" method="post"><button class="link" type="submit">{{ 'Desactivar' if usuario.activo else 'Activar' }}</button></form> <form class="en-linea" action="{{ url_for('eliminar_usuario', usuario_id=usuario.id) }}" method="post"><button class="link peligro" type="submit" value="eliminar">Eliminar</button></form>{% endif %}</td>
+          <td class="td-acc"><a class="link" href="#m-usuario-editar-{{ usuario.id }}">Editar</a> <form class="en-linea" action="{{ url_for('enlace_recuperacion', usuario_id=usuario.id) }}" method="post"><button class="link" type="submit" title="Generar un enlace para que esta persona cree una contraseña nueva">Enlace</button></form> <a class="link" href="#m-usuario-puntos-{{ usuario.id }}">Puntos</a>{% if usuario.id != session.get('usuario_id') %} <form class="en-linea" action="{{ url_for('estado_usuario', usuario_id=usuario.id) }}" method="post"><button class="link" type="submit">{{ 'Desactivar' if usuario.activo else 'Activar' }}</button></form> <form class="en-linea" action="{{ url_for('eliminar_usuario', usuario_id=usuario.id) }}" method="post"><button class="link peligro" type="submit" value="eliminar">Eliminar</button></form>{% endif %}</td>
         </tr>{% else %}<tr><td colspan="7">Todavía no hay usuarios registrados.</td></tr>{% endfor %}</tbody>
       </table></div>
 

@@ -22,7 +22,7 @@
 
     <!-- CENTRO: caja translúcida. Flask recibirá "correo", enviará el enlace y mostrará siempre el mismo mensaje (cambia action por la ruta real). -->
     <section class="auth-centro">
-      <form class="auth-caja" action="#" method="post">
+      <div class="auth-caja">
 
         <!-- Logo y encabezado -->
         <div class="auth-caja-cabecera">
@@ -41,25 +41,15 @@
           </div>
           <p class="auth-etiqueta">RECUPERA TU ACCESO</p>
           <h1 class="auth-caja-titulo">¿Olvidaste tu contraseña?</h1>
-          <p class="auth-subtitulo">Escribe el correo con el que te registraste y te enviaremos un enlace para crear una contraseña nueva.</p>
+          <p class="auth-subtitulo">Comunícate con la barbería y un administrador te enviará un enlace para crear una contraseña nueva. El enlace vale 24 horas y se usa una sola vez.</p>
         </div>
-
-        <!-- Campos -->
-        <label for="correo">Correo electrónico</label>
-        <div class="auth-campo">
-          <input id="correo" name="correo" type="email" autocomplete="email" placeholder="tu@email.com" required>
-          <span aria-hidden="true">✉</span>
-        </div>
-
-        <button class="auth-boton" type="submit">Enviar enlace ↗</button>
-        <p class="auth-seguro">Si el correo está registrado, recibirás el enlace en unos minutos.</p>
 
         <!-- Pie de la caja -->
         <div class="auth-caja-pie">
           <p class="auth-cambio">¿Ya la recordaste? <a href="/login">Volver a iniciar sesión</a></p>
           <a class="auth-volver" href="/">← Volver a la barbería</a>
         </div>
-      </form>
+      </div>
     </section>
 
     <!-- PIE DE LA PÁGINA -->
