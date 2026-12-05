@@ -116,12 +116,21 @@ CREATE INDEX idx_cita_barbero ON cita (barbero_id, inicio);
 -- MOVIMIENTO_PUNTOS (tabla "PuntosFidelidad"): 10 puntos por cita completada
 -- cita_id UNIQUE evita dar los puntos dos veces por la misma cita
 -- ---------------------------------------------------------------------
+-- Reglas de puntos editables desde el panel de administración
+CREATE TABLE configuracion (
+    clave VARCHAR(40) PRIMARY KEY,
+    valor INT NOT NULL
+);
+INSERT INTO configuracion (clave, valor) VALUES ('puntos_por_cita', 10), ('puntos_canje', 100), ('valor_canje', 10000);
+
 CREATE TABLE movimiento_puntos (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     cliente_id INT      NOT NULL,
     cita_id    INT      UNIQUE,
     puntos     INT      NOT NULL,                         -- positivo suma, negativo canjea
     fecha      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    motivo     VARCHAR(120),                                  -- 'Canje' o el motivo de un ajuste manual del admin
+    usado_en   DATETIME,                                      -- canjes: cuándo se usó el código
 
     FOREIGN KEY (cliente_id) REFERENCES usuario(id) ON DELETE CASCADE,
     FOREIGN KEY (cita_id)    REFERENCES cita(id),
@@ -324,19 +333,3 @@ INSERT INTO servicio (nombre, duracion_min, precio, imagen, descripcion) VALUES
  ('Afeitado a navaja',  30, 22000, 'afeitado.webp',   'Afeitado tradicional con espuma, toalla caliente y loción post-afeitado.'),
  ('Corte infantil',     30, 20000, 'infantil.jpg',    'Corte cómodo y rápido para los más pequeños (hasta 12 años).'),
  ('Perfilado de cejas', 15,  8000, NULL,              'Rápido y limpio, sin cambiar tu look.');
- 
- SELECT id, nombre, correo, rol FROM usuario WHERE rol = 'admin';
- 
-select * from cita;
-
-USE corte_fino;
-DELETE FROM resena;
-DELETE FROM movimiento_puntos;
-DELETE FROM cita;
-DELETE FROM barbero_servicio;
-DELETE FROM barbero;
-DELETE FROM token_recuperacion;ETE FROM servicio;
-
-DELETE FROM usuario WHERE rol <> 'admin';
-
-SELECT id, barbero_id, inicio, estado FROM cita ORDER BY inicio;
