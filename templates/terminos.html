@@ -18,7 +18,7 @@
 
   <!-- Solo un botón para volver (regresa a la página anterior; si no hay, va al inicio) -->
   <nav class="legal-volver" aria-label="Volver">
-    <a class="boton boton-chico" href="/" onclick="if (document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← Volver</a>
+    <a class="boton boton-chico" href="/" onclick="if (history.length &gt; 1 &amp;&amp; document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← Volver</a>
   </nav>
 
   <main id="contenido" class="legal">
@@ -31,7 +31,7 @@
     <h2>3. Reservas</h2>
     <p>Atendemos de lunes a sábado, de 9:00 a. m. a 7:00 p. m. La reserva queda sujeta a la disponibilidad del barbero elegido y se confirma por WhatsApp. Los precios y duraciones son los publicados en el catálogo de servicios.</p>
     <h2>4. Cancelaciones</h2>
-    <p>Puedes cancelar tu cita hasta 3 horas antes de la hora reservada. Si usted cancela la cita despues tendra -10 ountos de fidelidad.</p>
+    <p>Puedes cancelar tu cita hasta 3 horas antes de la hora reservada. [Defina qué ocurre si no se cancela a tiempo o el cliente no asiste.]</p>
     <h2>5. Puntos de fidelidad</h2>
     <p>Recibes {{ puntos_cfg.por_cita }} puntos por cada cita marcada como completada. Con {{ puntos_cfg.canje }} puntos puedes canjear un descuento de ${{ puntos_cfg.valor|pesos }} en tu próxima cita; el canje genera un código que se usa una sola vez. [Defina la vigencia de los puntos.]</p>
     <h2>6. Cambios</h2>
