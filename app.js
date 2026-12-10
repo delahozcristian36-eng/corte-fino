@@ -34,6 +34,7 @@ const RUTAS = {
   cancelar_cita: "/citas/:cita_id/cancelar",
   agenda_barbero: "/agenda",
   completar_cita: "/agenda/:cita_id/completar",
+  quitar_cita: "/agenda/:cita_id/quitar",
   terminos: "/terminos",
   privacidad: "/privacidad",
   olvide_contrasena: "/olvide-contrasena",
@@ -293,6 +294,12 @@ async function migrarPuntos() {
   if (!tiene.has("motivo")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN motivo VARCHAR(120) NULL");
   if (!tiene.has("usado_en")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN usado_en DATETIME NULL");
   if (!tiene.has("cita_descuento_id")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN cita_descuento_id INT NULL");
+  // Citas que el barbero quita de su agenda (no se borran: el historial y los puntos se conservan)
+  const colsCita = await consultar(
+    "SELECT COLUMN_NAME AS nombre FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cita'");
+  if (!colsCita.some((c) => c.nombre === "oculta_agenda")) {
+    await consultar("ALTER TABLE cita ADD COLUMN oculta_agenda BOOLEAN NOT NULL DEFAULT FALSE");
+  }
   // Servicios "en tendencia": salen en el carrusel de la página principal y arriba en Servicios
   const colsServicio = await consultar(
     "SELECT COLUMN_NAME AS nombre FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'servicio'");
@@ -444,6 +451,15 @@ app.post(RUTAS.cancelar_cita, requiereRol("cliente", "barbero", "admin"), ah(asy
 }));
 
 // ---------- Agenda del barbero: marcar completada (+10 puntos) ----------
+// Después de una acción, vuelve a la misma vista donde estaba (por día o todas las citas)
+function destinoAgenda(req) {
+  let destino = RUTAS.agenda_barbero;
+  try {
+    const anterior = new URL(req.get("referer") || "", "http://localhost");
+    if (anterior.pathname === RUTAS.agenda_barbero) destino += anterior.search;
+  } catch (e) { /* sin página anterior: agenda normal */ }
+  return destino;
+}
 app.post(RUTAS.completar_cita, requiereRol("barbero"), ah(async (req, res) => {
   // Transacción: el cambio de estado y los puntos se guardan juntos o no se guarda nada
   const completada = await transaccion(async (con) => {
@@ -462,13 +478,18 @@ app.post(RUTAS.completar_cita, requiereRol("barbero"), ah(async (req, res) => {
     return true;
   });
   flash(req, completada ? `Cita completada. El cliente recibió ${PUNTOS.por_cita} puntos.` : "No se pudo completar esa cita.");
-  // Vuelve a la misma vista donde estaba (por día o todas las citas)
-  let destino = RUTAS.agenda_barbero;
-  try {
-    const anterior = new URL(req.get("referer") || "", "http://localhost");
-    if (anterior.pathname === RUTAS.agenda_barbero) destino += anterior.search;
-  } catch (e) { /* si no hay página anterior, va a la agenda normal */ }
-  res.redirect(destino);
+  res.redirect(destinoAgenda(req));
+}));
+
+// Quitar de la agenda una cita ya completada o cancelada (solo se oculta; no se borra nada)
+app.post(RUTAS.quitar_cita, requiereRol("barbero"), ah(async (req, res) => {
+  const r = await ejecutar(
+    `UPDATE cita SET oculta_agenda = TRUE
+     WHERE id = ? AND estado IN ('completada', 'cancelada')
+       AND barbero_id = (SELECT id FROM barbero WHERE usuario_id = ?)`,
+    [req.params.cita_id, req.session.usuario_id]);
+  flash(req, r.affectedRows === 1 ? "Cita quitada de tu agenda." : "Solo puedes quitar citas completadas o canceladas.");
+  res.redirect(destinoAgenda(req));
 }));
 
 app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
@@ -477,7 +498,7 @@ app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
   if (req.query.vista === "todas") {
     const futuras = await consultar(
       `SELECT v.*, c.precio_cobrado FROM v_agenda_barbero v JOIN cita c ON c.id = v.cita_id
-       WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) >= ? ORDER BY v.inicio`,
+       WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) >= ? AND NOT c.oculta_agenda ORDER BY v.inicio`,
       [req.session.usuario_id, hoy]
     );
     const porDia = new Map();
@@ -504,7 +525,7 @@ app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
   const vecino = (dias) => new Date(mediodia.getTime() + dias * 86400000).toLocaleDateString("en-CA", { timeZone: ZONA });
   const citas = await consultar(
     `SELECT v.*, c.precio_cobrado FROM v_agenda_barbero v JOIN cita c ON c.id = v.cita_id
-     WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) = ? ORDER BY v.inicio`,
+     WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) = ? AND NOT c.oculta_agenda ORDER BY v.inicio`,
     [req.session.usuario_id, fecha]
   );
   const usuario = await uno("SELECT nombre, apellido FROM usuario WHERE id = ?", [req.session.usuario_id]);

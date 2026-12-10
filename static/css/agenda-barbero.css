@@ -263,3 +263,7 @@
 .dia-bloque { margin: 0 0 2rem; }
 .dia-titulo { margin: 0 0 .75rem; padding-bottom: .5rem; border-bottom: 1px solid currentColor; font-size: 1.15rem; text-transform: capitalize; }
 .dia-titulo small { font-size: .85rem; font-weight: 400; opacity: .7; text-transform: none; }
+
+/* Botón pequeño para quitar de la agenda una cita completada o cancelada */
+.accion-quitar { font-size: 0.8rem; padding: 0.3rem 0.7rem; opacity: 0.85; }
+.accion-quitar:hover { opacity: 1; border-color: var(--rojo, #d6786e); color: var(--rojo, #d6786e); }

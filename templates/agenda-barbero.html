@@ -63,6 +63,11 @@
                   data-confirm="¿Marcar la cita de {{ c.cliente }} {{ c.cliente_apellido }} como completada? El cliente recibirá {{ puntos }} puntos de fidelidad.">
               <button class="accion accion-principal" type="submit">Marcar como completada</button>
             </form>
+            {% else %}
+            <form class="cita-acciones" action="/agenda/{{ c.cita_id }}/quitar" method="post"
+                  data-confirm="¿Quitar esta cita de tu agenda? Solo deja de mostrarse aquí; el cliente conserva su historial y sus puntos.">
+              <button class="accion accion-quitar" type="submit">Quitar de la agenda</button>
+            </form>
             {% endif %}
           </article>
 {% endmacro %}
