@@ -451,7 +451,13 @@ app.post(RUTAS.completar_cita, requiereRol("barbero"), ah(async (req, res) => {
     return true;
   });
   flash(req, completada ? `Cita completada. El cliente recibió ${PUNTOS.por_cita} puntos.` : "No se pudo completar esa cita.");
-  res.redirect(RUTAS.agenda_barbero);
+  // Vuelve a la misma vista donde estaba (por día o todas las citas)
+  let destino = RUTAS.agenda_barbero;
+  try {
+    const anterior = new URL(req.get("referer") || "", "http://localhost");
+    if (anterior.pathname === RUTAS.agenda_barbero) destino += anterior.search;
+  } catch (e) { /* si no hay página anterior, va a la agenda normal */ }
+  res.redirect(destino);
 }));
 
 app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
@@ -598,7 +604,7 @@ function subirImagen(req, res, next) {
   subida.single("imagen")(req, res, (error) => {
     if (error) {
       flash(req, "No se pudo subir la imagen (máximo 5 MB).", "error");
-      return res.redirect(RUTAS.admin);
+      return res.redirect(RUTAS.admin + "#servicios");
     }
     next();
   });
@@ -623,7 +629,7 @@ app.post(RUTAS.guardar_servicio, requiereRol("admin"), subirImagen, ah(async (re
   } catch (e) {
     if (!(e instanceof ErrorUsuario)) throw e;
     flash(req, e.message, "error");
-    return res.redirect(RUTAS.admin);
+    return res.redirect(RUTAS.admin + "#servicios");
   }
 
   try {
@@ -672,13 +678,13 @@ app.post(RUTAS.guardar_servicio, requiereRol("admin"), subirImagen, ah(async (re
     else if (esDuplicadoOReferencia(e)) flash(req, "No se pudo guardar: el nombre ya existe o hay citas que dependen de esta relación.", "error");
     else { console.error(e); flash(req, "No se pudo guardar el servicio.", "error"); }
   }
-  res.redirect(RUTAS.admin);
+  res.redirect(RUTAS.admin + "#servicios");
 }));
 
 app.post(RUTAS.estado_servicio, requiereRol("admin"), ah(async (req, res) => {
   await ejecutar("UPDATE servicio SET activo = NOT activo WHERE id = ?", [req.params.servicio_id]);
   flash(req, "Estado del servicio actualizado.", "success");
-  res.redirect(RUTAS.admin);
+  res.redirect(RUTAS.admin + "#servicios");
 }));
 
 app.post(RUTAS.guardar_barbero, requiereRol("admin"), ah(async (req, res) => {
@@ -701,7 +707,7 @@ app.post(RUTAS.guardar_barbero, requiereRol("admin"), ah(async (req, res) => {
   } catch (e) {
     if (!(e instanceof ErrorUsuario)) throw e;
     flash(req, e.message, "error");
-    return res.redirect(RUTAS.admin);
+    return res.redirect(RUTAS.admin + "#barberos");
   }
 
   try {
@@ -750,7 +756,7 @@ app.post(RUTAS.guardar_barbero, requiereRol("admin"), ah(async (req, res) => {
     else if (esDuplicadoOReferencia(e)) flash(req, "No se pudo guardar: ese correo ya existe o hay citas que dependen de un servicio retirado.", "error");
     else { console.error(e); flash(req, "No se pudo guardar el barbero.", "error"); }
   }
-  res.redirect(RUTAS.admin);
+  res.redirect(RUTAS.admin + "#barberos");
 }));
 
 app.post(RUTAS.cambiar_rol, requiereRol("admin"), ah(async (req, res) => {
@@ -842,7 +848,7 @@ app.post(RUTAS.editar_usuario, requiereRol("admin"), ah(async (req, res) => {
 app.post(RUTAS.estado_barbero, requiereRol("admin"), ah(async (req, res) => {
   await ejecutar("UPDATE barbero SET activo = NOT activo WHERE id = ?", [req.params.barbero_id]);
   flash(req, "Estado del barbero actualizado.", "success");
-  res.redirect(RUTAS.admin);
+  res.redirect(RUTAS.admin + "#barberos");
 }));
 
 // ---------- Eliminar (solo si no hay citas asociadas; si las hay, usa "Desactivar") ----------
@@ -861,7 +867,7 @@ app.post(RUTAS.eliminar_servicio, requiereRol("admin"), ah(async (req, res) => {
     else if (esDuplicadoOReferencia(e)) flash(req, "No se puede eliminar: hay datos que dependen de este servicio. Usa “Desactivar”.", "error");
     else { console.error(e); flash(req, "No se pudo eliminar el servicio.", "error"); }
   }
-  res.redirect(RUTAS.admin);
+  res.redirect(RUTAS.admin + "#servicios");
 }));
 
 // Borra la cuenta (y su perfil de barbero si lo tiene). Falla con mensaje claro si tiene citas.

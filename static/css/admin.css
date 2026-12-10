@@ -410,3 +410,18 @@ input[type="file"] { width: 100%; padding: .6rem; color: var(--gris); background
 
 .enlace-recuperacion { position: relative; }
 .enlace-cerrar { float: right; margin: 0 0 .5rem .75rem; background: none; border: 1px solid currentColor; border-radius: 4px; color: inherit; padding: .2rem .6rem; cursor: pointer; font: inherit; font-size: .85rem; }
+
+/* Acciones de las tablas (Editar, Puntos, Enlace, Desactivar, Eliminar) con forma de botón */
+.tabla .link {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  margin: 0 0.25rem 0.3rem 0;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  text-decoration: none;
+  line-height: 1.2;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tabla .link:hover { border-color: var(--dorado); background: rgba(184, 151, 90, 0.12); text-decoration: none; }
+.tabla .link.peligro { border-color: var(--rojo); }
+.tabla .link.peligro:hover { background: rgba(214, 120, 110, 0.15); border-color: #e4938a; }
