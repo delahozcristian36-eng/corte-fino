@@ -49,6 +49,23 @@
     </div>
   </header>
 
+{% macro tarjeta(c, puntos) %}
+          <article class="cita cita-{{ c.estado }}">
+            <div class="cita-cabecera">
+              <h2 class="cita-cliente">{{ c.cliente }} {{ c.cliente_apellido }}</h2>
+              <span class="estado estado-{{ c.estado }}">{{ c.estado|capitalize }}</span>
+            </div>
+            <p class="cita-detalle">{{ c.servicio }}, {{ c.duracion_min }} min · Cobrar ${{ c.precio_cobrado|pesos }}</p>
+            {% if c.telefono %}<p class="cita-detalle">Teléfono {{ c.telefono }}</p>{% endif %}
+            {% if c.estado == 'cancelada' %}<p class="cita-detalle">Cancelada por {{ 'el cliente' if c.cancelada_por == 'cliente' else 'la barbería' }}</p>{% endif %}
+            {% if c.estado == 'confirmada' %}
+            <form class="cita-acciones" action="/agenda/{{ c.cita_id }}/completar" method="post"
+                  data-confirm="¿Marcar la cita de {{ c.cliente }} {{ c.cliente_apellido }} como completada? El cliente recibirá {{ puntos }} puntos de fidelidad.">
+              <button class="accion accion-principal" type="submit">Marcar como completada</button>
+            </form>
+            {% endif %}
+          </article>
+{% endmacro %}
   <main id="contenido" class="agenda">
     <div class="agenda-cabecera">
       <p class="hero-etiqueta">Panel del barbero</p>
@@ -69,6 +86,28 @@
         <p class="barbero-activo">Barbero: <strong>{{ barbero }}</strong></p>
       </div>
 
+      <p class="vistas">
+        <a class="accion{% if vista != 'todas' %} accion-principal{% endif %}" href="/agenda">Por día</a>
+        <a class="accion{% if vista == 'todas' %} accion-principal{% endif %}" href="/agenda?vista=todas">Todas mis citas</a>
+      </p>
+
+      {% if vista == 'todas' %}
+      {% for d in dias %}
+      <section class="dia-bloque">
+        <h2 class="dia-titulo">{{ d.titulo }}{% if d.es_hoy %} · Hoy{% endif %} <small>{{ d.citas|length }} {{ 'cita' if d.citas|length == 1 else 'citas' }}</small></h2>
+        <ol class="horario">
+          {% for c in d.citas %}
+          <li class="franja">
+            <span class="franja-hora">{{ c.inicio|hora }}</span>
+            {{ tarjeta(c, puntos_cfg.por_cita) }}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% else %}
+      <p class="sin-citas">No tienes citas próximas.</p>
+      {% endfor %}
+      {% else %}
       <form class="selector-dia" action="/agenda" method="get">
         <a class="accion" href="/agenda?fecha={{ dia_anterior }}">← Día anterior</a>
         <input type="date" name="fecha" value="{{ fecha }}" aria-label="Elegir fecha">
@@ -89,26 +128,13 @@
         {% for c in citas %}
         <li class="franja">
           <span class="franja-hora">{{ c.inicio|hora }}</span>
-          <article class="cita cita-{{ c.estado }}">
-            <div class="cita-cabecera">
-              <h2 class="cita-cliente">{{ c.cliente }} {{ c.cliente_apellido }}</h2>
-              <span class="estado estado-{{ c.estado }}">{{ c.estado|capitalize }}</span>
-            </div>
-            <p class="cita-detalle">{{ c.servicio }}, {{ c.duracion_min }} min · Cobrar ${{ c.precio_cobrado|pesos }}</p>
-            {% if c.telefono %}<p class="cita-detalle">Teléfono {{ c.telefono }}</p>{% endif %}
-            {% if c.estado == 'cancelada' %}<p class="cita-detalle">Cancelada por {{ 'el cliente' if c.cancelada_por == 'cliente' else 'la barbería' }}</p>{% endif %}
-            {% if c.estado == 'confirmada' %}
-            <form class="cita-acciones" action="/agenda/{{ c.cita_id }}/completar" method="post"
-                  data-confirm="¿Marcar la cita de {{ c.cliente }} {{ c.cliente_apellido }} como completada? El cliente recibirá {{ puntos_cfg.por_cita }} puntos de fidelidad.">
-              <button class="accion accion-principal" type="submit">Marcar como completada</button>
-            </form>
-            {% endif %}
-          </article>
+          {{ tarjeta(c, puntos_cfg.por_cita) }}
         </li>
         {% endfor %}
       </ol>
       {% else %}
       <p class="sin-citas">No tienes citas {{ "para hoy" if es_hoy else "este día" }}.</p>
+      {% endif %}
       {% endif %}
     </div>
   </main>

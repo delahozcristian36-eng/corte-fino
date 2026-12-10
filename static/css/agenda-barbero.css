@@ -256,3 +256,10 @@
   font: inherit;
   color-scheme: dark;
 }
+
+/* Interruptor "Por día" / "Todas mis citas" y vista de todas las citas agrupadas por día */
+.vistas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.vistas a.accion { text-decoration: none; }
+.dia-bloque { margin: 0 0 2rem; }
+.dia-titulo { margin: 0 0 .75rem; padding-bottom: .5rem; border-bottom: 1px solid currentColor; font-size: 1.15rem; text-transform: capitalize; }
+.dia-titulo small { font-size: .85rem; font-weight: 400; opacity: .7; text-transform: none; }

@@ -456,6 +456,31 @@ app.post(RUTAS.completar_cita, requiereRol("barbero"), ah(async (req, res) => {
 
 app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
   const hoy = hoyColombia();
+  // Vista "Todas mis citas": desde hoy en adelante, agrupadas por día (día, hora y cliente)
+  if (req.query.vista === "todas") {
+    const futuras = await consultar(
+      `SELECT v.*, c.precio_cobrado FROM v_agenda_barbero v JOIN cita c ON c.id = v.cita_id
+       WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) >= ? ORDER BY v.inicio`,
+      [req.session.usuario_id, hoy]
+    );
+    const porDia = new Map();
+    for (const c of futuras) {
+      const clave = new Date(c.inicio).toLocaleDateString("en-CA", { timeZone: ZONA });
+      if (!porDia.has(clave)) porDia.set(clave, []);
+      porDia.get(clave).push(c);
+    }
+    const dias = [...porDia].map(([clave, citas]) => ({
+      titulo: new Intl.DateTimeFormat("es-CO", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" })
+        .format(new Date(`${clave}T12:00:00-05:00`)),
+      es_hoy: clave === hoy,
+      citas,
+    }));
+    const quien = await uno("SELECT nombre, apellido FROM usuario WHERE id = ?", [req.session.usuario_id]);
+    return res.render("agenda-barbero.html", {
+      vista: "todas", dias,
+      dia: "Todas mis citas", barbero: quien ? `${quien.nombre} ${quien.apellido}` : "",
+    });
+  }
   const pedida = String(req.query.fecha || "");
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(pedida) && !Number.isNaN(new Date(`${pedida}T12:00:00-05:00`).getTime()) ? pedida : hoy;
   const mediodia = new Date(`${fecha}T12:00:00-05:00`);
