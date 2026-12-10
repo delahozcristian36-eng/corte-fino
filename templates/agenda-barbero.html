@@ -94,7 +94,7 @@
               <h2 class="cita-cliente">{{ c.cliente }} {{ c.cliente_apellido }}</h2>
               <span class="estado estado-{{ c.estado }}">{{ c.estado|capitalize }}</span>
             </div>
-            <p class="cita-detalle">{{ c.servicio }}, {{ c.duracion_min }} min</p>
+            <p class="cita-detalle">{{ c.servicio }}, {{ c.duracion_min }} min · Cobrar ${{ c.precio_cobrado|pesos }}</p>
             {% if c.telefono %}<p class="cita-detalle">Teléfono {{ c.telefono }}</p>{% endif %}
             {% if c.estado == 'cancelada' %}<p class="cita-detalle">Cancelada por {{ 'el cliente' if c.cancelada_por == 'cliente' else 'la barbería' }}</p>{% endif %}
             {% if c.estado == 'confirmada' %}

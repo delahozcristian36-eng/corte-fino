@@ -287,6 +287,7 @@ async function migrarPuntos() {
   const tiene = new Set(cols.map((c) => c.nombre));
   if (!tiene.has("motivo")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN motivo VARCHAR(120) NULL");
   if (!tiene.has("usado_en")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN usado_en DATETIME NULL");
+  if (!tiene.has("cita_descuento_id")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN cita_descuento_id INT NULL");
   await cargarReglasPuntos();
 }
 
@@ -341,6 +342,7 @@ app.post(RUTAS.canjear_puntos, requiereRol("cliente", "barbero", "admin"), ah(as
 }));
 
 // ---------- Agendar una cita (cliente) ----------
+const texto_codigo = (f) => String(f.codigo || "").trim() !== "";
 async function renderAgendar(req, res) {
   const servicios = await consultar("SELECT id, nombre, precio, duracion_min FROM servicio WHERE activo ORDER BY id");
   res.render("agendar.html", { servicios, barberos: await cargarBarberos() });
@@ -363,11 +365,27 @@ app.post(RUTAS.agendar, requiereRol("cliente", "barbero", "admin"), ah(async (re
     // Toda la lógica (futuro, servicio activo, barbero activo, cruces) está en la base de datos
     await transaccion(async (con) => {
       await con.query("CALL agendar_cita(?, ?, ?, ?, @cita_id)", [req.session.usuario_id, barberoId, servicioId, inicio]);
+      // Código de descuento (opcional): se valida y se aplica en la misma transacción que la cita
+      const texto = String(f.codigo || "").trim();
+      if (texto) {
+        const m = /^CF-?(\d+)$/i.exec(texto);
+        const [[cita]] = await con.query("SELECT @cita_id AS id");
+        const [[canje]] = m ? await con.query(
+          `SELECT id FROM movimiento_puntos
+           WHERE id = ? AND cliente_id = ? AND puntos < 0 AND cita_id IS NULL
+             AND (motivo IS NULL OR motivo = 'Canje') AND usado_en IS NULL FOR UPDATE`,
+          [Number(m[1]), req.session.usuario_id]) : [[null]];
+        if (!canje) throw new ErrorUsuario("Ese código no existe, no es tuyo o ya fue usado.");
+        await con.query("UPDATE movimiento_puntos SET usado_en = NOW(), cita_descuento_id = ? WHERE id = ?", [cita.id, canje.id]);
+        await con.query("UPDATE cita SET precio_cobrado = GREATEST(precio_cobrado - ?, 0) WHERE id = ?", [PUNTOS.valor, cita.id]);
+      }
     });
-    flash(req, "¡Cita confirmada!");
+    flash(req, texto_codigo(f) ? "¡Cita confirmada con tu descuento aplicado!" : "¡Cita confirmada!");
     return res.redirect(RUTAS.mis_citas);
   } catch (e) {
-    if (e.errno === 3819 || e.errno === 4025) {   // CHECK: fuera de 9:00-19:00 o domingo (4025 = MariaDB)
+    if (e instanceof ErrorUsuario) {
+      flash(req, e.message);
+    } else if (e.errno === 3819 || e.errno === 4025) {   // CHECK: fuera de 9:00-19:00 o domingo (4025 = MariaDB)
       flash(req, "Ese horario no es de atención (lunes a sábado, 9:00 a. m. a 7:00 p. m.).");
     } else if (e.errno === 1644) {                // SIGNAL propio del procedimiento / trigger
       flash(req, e.sqlMessage);
@@ -381,7 +399,7 @@ app.post(RUTAS.agendar, requiereRol("cliente", "barbero", "admin"), ah(async (re
 // ---------- Mis citas / cancelar (cliente) ----------
 app.get(RUTAS.mis_citas, requiereRol("cliente", "barbero", "admin"), ah(async (req, res) => {
   const citas = await consultar(
-    `SELECT c.id, c.inicio, c.estado, s.nombre AS servicio, u.nombre AS barbero
+    `SELECT c.id, c.inicio, c.estado, c.precio_cobrado, s.nombre AS servicio, u.nombre AS barbero
      FROM cita c
      JOIN servicio s ON s.id = c.servicio_id
      JOIN barbero b  ON b.id = c.barbero_id
@@ -402,10 +420,13 @@ app.post(RUTAS.cancelar_cita, requiereRol("cliente", "barbero", "admin"), ah(asy
   } else if (cita.inicio.getTime() - Date.now() < 3 * 60 * 60 * 1000) {   // regla: mínimo 3 horas antes
     flash(req, "Solo puedes cancelar con mínimo 3 horas de anticipación.");
   } else {
-    await ejecutar(
-      "UPDATE cita SET estado = 'cancelada', cancelada_por = 'cliente', fecha_cancelacion = NOW() WHERE id = ?",
-      [req.params.cita_id]
-    );
+    await transaccion(async (con) => {
+      await con.query(
+        "UPDATE cita SET estado = 'cancelada', cancelada_por = 'cliente', fecha_cancelacion = NOW() WHERE id = ?",
+        [req.params.cita_id]);
+      // Si la cita tenía un código de descuento, queda libre para usarlo de nuevo
+      await con.query("UPDATE movimiento_puntos SET usado_en = NULL, cita_descuento_id = NULL WHERE cita_descuento_id = ?", [req.params.cita_id]);
+    });
     flash(req, "Cita cancelada.");
   }
   res.redirect(RUTAS.mis_citas);
@@ -440,7 +461,8 @@ app.get(RUTAS.agenda_barbero, requiereRol("barbero"), ah(async (req, res) => {
   const mediodia = new Date(`${fecha}T12:00:00-05:00`);
   const vecino = (dias) => new Date(mediodia.getTime() + dias * 86400000).toLocaleDateString("en-CA", { timeZone: ZONA });
   const citas = await consultar(
-    "SELECT * FROM v_agenda_barbero WHERE barbero_usuario_id = ? AND DATE(inicio) = ? ORDER BY inicio",
+    `SELECT v.*, c.precio_cobrado FROM v_agenda_barbero v JOIN cita c ON c.id = v.cita_id
+     WHERE v.barbero_usuario_id = ? AND DATE(v.inicio) = ? ORDER BY v.inicio`,
     [req.session.usuario_id, fecha]
   );
   const usuario = await uno("SELECT nombre, apellido FROM usuario WHERE id = ?", [req.session.usuario_id]);

@@ -79,7 +79,7 @@
               <h2 class="cita-cliente">{{ c.servicio }}</h2>
               <span class="estado estado-{{ c.estado }}">{{ c.estado|capitalize }}</span>
             </div>
-            <p class="cita-detalle">Con {{ c.barbero }}</p>
+            <p class="cita-detalle">Con {{ c.barbero }} · ${{ c.precio_cobrado|pesos }}</p>
 
             {% if c.estado == 'confirmada' and c.inicio > ahora %}
             <form class="cita-acciones" action="/citas/{{ c.id }}/cancelar" method="post"
