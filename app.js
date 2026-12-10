@@ -177,11 +177,16 @@ const mismosIds = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 const esDuplicadoOReferencia = (e) => [1062, 1451, 1452].includes(e.errno);
 
 // ---------- Páginas públicas ----------
-app.get(RUTAS.index, (req, res) => res.render("index.html"));
+app.get(RUTAS.index, ah(async (req, res) => {
+  // Carrusel de la portada: la foto de la barbería + los servicios marcados "en tendencia" que tengan foto
+  const tendencias = await consultar(
+    "SELECT id, nombre, precio, duracion_min, imagen FROM servicio WHERE activo AND tendencia AND imagen IS NOT NULL ORDER BY id DESC LIMIT 8");
+  res.render("index.html", { tendencias });
+}));
 
 app.get(RUTAS.servicios, ah(async (req, res) => {
   const lista_ = await consultar(
-    "SELECT id, nombre, precio, duracion_min, imagen, descripcion FROM servicio WHERE activo ORDER BY id"
+    "SELECT id, nombre, precio, duracion_min, imagen, descripcion, tendencia FROM servicio WHERE activo ORDER BY id"
   );
   res.render("servicios.html", { servicios: lista_ });
 }));
@@ -288,6 +293,12 @@ async function migrarPuntos() {
   if (!tiene.has("motivo")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN motivo VARCHAR(120) NULL");
   if (!tiene.has("usado_en")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN usado_en DATETIME NULL");
   if (!tiene.has("cita_descuento_id")) await consultar("ALTER TABLE movimiento_puntos ADD COLUMN cita_descuento_id INT NULL");
+  // Servicios "en tendencia": salen en el carrusel de la página principal y arriba en Servicios
+  const colsServicio = await consultar(
+    "SELECT COLUMN_NAME AS nombre FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'servicio'");
+  if (!colsServicio.some((c) => c.nombre === "tendencia")) {
+    await consultar("ALTER TABLE servicio ADD COLUMN tendencia BOOLEAN NOT NULL DEFAULT FALSE");
+  }
   await cargarReglasPuntos();
 }
 
@@ -567,7 +578,7 @@ function guardarArchivoImagen(archivo) {
 
 app.get(RUTAS.admin, requiereRol("admin"), ah(async (req, res) => {
   const servicios = await consultar(
-    "SELECT id, nombre, precio, duracion_min, activo, imagen, descripcion FROM servicio ORDER BY id"
+    "SELECT id, nombre, precio, duracion_min, activo, imagen, descripcion, tendencia FROM servicio ORDER BY id"
   );
   const barberos = await cargarBarberos(false);
   const usuarios_servicios = await consultar("SELECT id, nombre FROM servicio WHERE activo ORDER BY nombre");
@@ -612,7 +623,7 @@ function subirImagen(req, res, next) {
 
 app.post(RUTAS.guardar_servicio, requiereRol("admin"), subirImagen, ah(async (req, res) => {
   const f = req.body;
-  let servicioId, nombre, precio, duracion, descripcion, idsBarbero, imagen, activo;
+  let servicioId, nombre, precio, duracion, descripcion, idsBarbero, imagen, activo, tendencia;
   try {
     servicioId = Number(f.id || 0);
     nombre = (f.nombre || "").trim();
@@ -620,6 +631,7 @@ app.post(RUTAS.guardar_servicio, requiereRol("admin"), subirImagen, ah(async (re
     duracion = Number(f.duracion || 0);
     descripcion = (f.descripcion || "").trim();
     activo = f.activo !== undefined;
+    tendencia = f.tendencia !== undefined;
     idsBarbero = idsFormulario(f.barberos);
     if (!nombre || !Number.isInteger(precio) || !(precio > 0 && precio <= 10_000_000)
         || !Number.isInteger(duracion) || !(duracion >= 5 && duracion <= 600)) {
@@ -640,20 +652,20 @@ app.post(RUTAS.guardar_servicio, requiereRol("admin"), subirImagen, ah(async (re
         if (!existe.length) throw new ErrorUsuario("No encontré ese servicio.");
         if (imagen) {
           await con.query(
-            "UPDATE servicio SET nombre=?, precio=?, duracion_min=?, descripcion=?, imagen=?, activo=? WHERE id=?",
-            [nombre, precio, duracion, descripcion || null, imagen, activo, servicioId]
+            "UPDATE servicio SET nombre=?, precio=?, duracion_min=?, descripcion=?, imagen=?, activo=?, tendencia=? WHERE id=?",
+            [nombre, precio, duracion, descripcion || null, imagen, activo, tendencia, servicioId]
           );
         } else {
           await con.query(
-            "UPDATE servicio SET nombre=?, precio=?, duracion_min=?, descripcion=?, activo=? WHERE id=?",
-            [nombre, precio, duracion, descripcion || null, activo, servicioId]
+            "UPDATE servicio SET nombre=?, precio=?, duracion_min=?, descripcion=?, activo=?, tendencia=? WHERE id=?",
+            [nombre, precio, duracion, descripcion || null, activo, tendencia, servicioId]
           );
         }
         destino = servicioId;
       } else {
         const [r] = await con.query(
-          "INSERT INTO servicio (nombre, precio, duracion_min, descripcion, imagen, activo) VALUES (?,?,?,?,?,?)",
-          [nombre, precio, duracion, descripcion || null, imagen, activo]
+          "INSERT INTO servicio (nombre, precio, duracion_min, descripcion, imagen, activo, tendencia) VALUES (?,?,?,?,?,?,?)",
+          [nombre, precio, duracion, descripcion || null, imagen, activo, tendencia]
         );
         destino = r.insertId;
       }

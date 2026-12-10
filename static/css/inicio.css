@@ -164,3 +164,41 @@
   }
 
 }
+/* ---------- Carrusel de la portada: la foto de la barbería + los cortes en tendencia ---------- */
+.carrusel-pista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carrusel-pista::-webkit-scrollbar { display: none; }
+.carrusel-slide { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+.carrusel-pie {
+  position: absolute;
+  left: 1.75rem; right: 4.5rem; bottom: 1.5rem;
+  z-index: 1;
+  display: flex; flex-direction: column; gap: 0.25rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.carrusel-pie strong { font-family: "Cormorant Garamond", serif; font-size: 1.9rem; font-weight: 500; line-height: 1.1; }
+.carrusel-pie a { color: var(--dorado); text-decoration: none; font-size: 0.9rem; margin-top: 0.25rem; }
+.carrusel-pie a:hover { text-decoration: underline; }
+.carrusel-etiqueta { font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dorado); }
+.carrusel-slide + .carrusel-slide::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 55%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent); pointer-events: none;
+}
+.carrusel-btn {
+  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.45); color: #fff;
+  font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.carrusel-btn:hover { background: rgba(0, 0, 0, 0.7); border-color: var(--dorado); }
+.carrusel-ant { left: 0.75rem; }
+.carrusel-sig { right: 0.75rem; }
+.carrusel-puntos { position: absolute; top: 1rem; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; gap: 0.4rem; }
+.carrusel-punto { width: 0.55rem; height: 0.55rem; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.45); cursor: pointer; }
+.carrusel-punto[aria-selected="true"] { background: var(--dorado); }

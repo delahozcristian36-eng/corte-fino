@@ -55,23 +55,35 @@
     <p>Elige el servicio que necesitas y agenda tu cita con el barbero de tu preferencia.</p>
   </section>
 
-  <main id="contenido" class="catalogo">
-    <div class="grilla">
-      {% for servicio in servicios %}
+{% macro tarjeta(servicio) %}
       <article class="tarjeta">
         {% if servicio.imagen %}<img src="{{ url_for('static', filename='img/servicios/' ~ servicio.imagen) }}" alt="{{ servicio.nombre }}" class="imagen-servicio" loading="lazy">{% else %}<div class="icono" aria-hidden="true">✂</div>{% endif %}
-        <h2>{{ servicio.nombre }}</h2>
+        <h2>{{ servicio.nombre }}{% if servicio.tendencia %} <span class="etiqueta-tendencia">Tendencia</span>{% endif %}</h2>
         {% if servicio.descripcion %}<p>{{ servicio.descripcion }}</p>{% endif %}
         <div class="detalle"><span class="precio">${{ servicio.precio|pesos }}</span><span class="duracion"><span aria-hidden="true">⏱</span> {{ servicio.duracion_min }} min</span></div>
         <a href="{{ url_for('agendar') }}#servicio-{{ servicio.id }}" class="boton-tarjeta">Agendar</a>
       </article>
+{% endmacro %}
+  {% set tendencias = servicios|selectattr('tendencia')|list %}
+  <main id="contenido" class="catalogo">
+    {% if tendencias %}
+    <section class="seccion-tendencias" aria-labelledby="titulo-tendencias">
+      <h2 class="seccion-titulo" id="titulo-tendencias">En tendencia</h2>
+      <div class="grilla">
+        {% for servicio in tendencias %}{{ tarjeta(servicio) }}{% endfor %}
+      </div>
+    </section>
+    <h2 class="seccion-titulo">Todos los servicios</h2>
+    {% endif %}
+    <div class="grilla">
+      {% for servicio in servicios %}{{ tarjeta(servicio) }}
       {% else %}<p>Pronto publicaremos nuestros servicios.</p>{% endfor %}
     </div>
   </main>
   <footer class="pie" id="contacto">
     <p class="pie-marca">Corte Fino</p>
     <p>Horario de atención: lunes a sábado, 9:00 a. m. a 7:00 p. m.</p>
-    <p>Calle 00 #00-00</p>
+    <p>CRA 24A #16-23</p>
     <p>WhatsApp: 300 000 0000</p>
     <p>© 2026 Corte Fino</p>
   </footer>

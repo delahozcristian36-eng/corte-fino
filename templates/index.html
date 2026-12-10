@@ -65,9 +65,29 @@
             <a class="enlace-subrayado" href="{{ url_for('servicios') }}">Explorar servicios</a>
           </div>
         </div>
-        <div class="hero-foto">
-          <img src="{{ url_for('static', filename='img/barberia.jpg') }}" alt="Barbero cortando el cabello a un cliente" width="1500" height="1600" fetchpriority="high">
-          <p class="hero-foto-pie">Precisión en cada gesto.</p>
+        <div class="hero-foto carrusel" data-carrusel role="region" aria-roledescription="carrusel" aria-label="Cortes en tendencia">
+          <div class="carrusel-pista">
+            <figure class="carrusel-slide">
+              <img src="{{ url_for('static', filename='img/barberia.jpg') }}" alt="Barbero cortando el cabello a un cliente" width="1500" height="1600" fetchpriority="high">
+              <figcaption class="hero-foto-pie">Precisión en cada gesto.</figcaption>
+            </figure>
+            {% for t in tendencias %}
+            <figure class="carrusel-slide">
+              <img src="{{ url_for('static', filename='img/servicios/' ~ t.imagen) }}" alt="{{ t.nombre }}" loading="lazy">
+              <figcaption class="carrusel-pie">
+                <span class="carrusel-etiqueta">En tendencia</span>
+                <strong>{{ t.nombre }}</strong>
+                <span>${{ t.precio|pesos }} · {{ t.duracion_min }} min</span>
+                <a href="{{ url_for('agendar') }}#servicio-{{ t.id }}">Agendar este corte →</a>
+              </figcaption>
+            </figure>
+            {% endfor %}
+          </div>
+          {% if tendencias|length %}
+          <button class="carrusel-btn carrusel-ant" type="button" aria-label="Anterior">‹</button>
+          <button class="carrusel-btn carrusel-sig" type="button" aria-label="Siguiente">›</button>
+          <div class="carrusel-puntos" role="tablist" aria-label="Diapositivas"></div>
+          {% endif %}
         </div>
       </section>
 
@@ -87,5 +107,6 @@
   </footer>
 
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/carrusel.js') }}" defer></script>
 </body>
 </html>

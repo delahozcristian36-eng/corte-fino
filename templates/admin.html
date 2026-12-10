@@ -24,7 +24,7 @@
         <thead><tr><th>Servicio</th><th>Precio</th><th>Duración</th><th>Lo ofrecen</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>{% for servicio in servicios %}
           <tr>
-            <td data-label="Servicio"><div class="admin-servicio"><img src="{{ url_for('static', filename='img/servicios/' ~ servicio.imagen) if servicio.imagen else url_for('static', filename='img/servicios/clasico.jpg') }}" alt="" loading="lazy"><strong>{{ servicio.nombre }}</strong></div></td>
+            <td data-label="Servicio"><div class="admin-servicio"><img src="{{ url_for('static', filename='img/servicios/' ~ servicio.imagen) if servicio.imagen else url_for('static', filename='img/servicios/clasico.jpg') }}" alt="" loading="lazy"><strong>{{ servicio.nombre }}</strong>{% if servicio.tendencia %} <span class="badge on">Tendencia</span>{% endif %}</div></td>
             <td data-label="Precio" class="precio">${{ servicio.precio|pesos }}</td>
             <td data-label="Duración">{{ servicio.duracion_min }} min</td>
             <td data-label="Lo ofrecen">{% if servicio.ofrecen|length %}{{ servicio.ofrecen|join(', ') }}{% else %}<span class="muted">Sin barberos asignados</span>{% endif %}</td>
@@ -135,6 +135,7 @@
     <label>Imagen del servicio <span class="opt">JPG, PNG o WEBP; máximo 5 MB</span><input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
     <fieldset class="checks"><legend>Barberos que ofrecen este servicio</legend>{% for barbero in barberos|selectattr('activo') %}<label class="check"><input type="checkbox" name="barberos" value="{{ barbero.id }}"> {{ barbero.nombre }} {{ barbero.apellido }}</label>{% else %}<p class="muted">Primero crea un barbero activo.</p>{% endfor %}</fieldset>
     <label class="check"><input type="checkbox" name="activo" checked> Disponible para reservar</label>
+    <label class="check"><input type="checkbox" name="tendencia"> En tendencia <span class="opt">Sale en el carrusel de inicio y arriba en Servicios. Necesita foto.</span></label>
     <div class="acciones"><a class="btn btn-ghost" href="#servicios">Cancelar</a><button type="submit" class="btn">Guardar servicio</button></div>
   </form>
 </div>
@@ -149,6 +150,7 @@
     <label>Cambiar imagen <span class="opt">Déjalo vacío para conservar la actual.</span><input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
     <fieldset class="checks"><legend>Barberos que ofrecen este servicio</legend>{% for barbero in barberos|selectattr('activo') %}<label class="check"><input type="checkbox" name="barberos" value="{{ barbero.id }}" {{ 'checked' if barbero.id|string in servicio_barbero_ids[servicio.id] }}> {{ barbero.nombre }} {{ barbero.apellido }}</label>{% endfor %}</fieldset>
     <label class="check"><input type="checkbox" name="activo" {{ 'checked' if servicio.activo }}> Disponible para reservar</label>
+    <label class="check"><input type="checkbox" name="tendencia" {{ 'checked' if servicio.tendencia }}> En tendencia <span class="opt">Sale en el carrusel de inicio y arriba en Servicios. Necesita foto.</span></label>
     <div class="acciones"><a class="btn btn-ghost" href="#servicios">Cancelar</a><button type="submit" class="btn">Guardar cambios</button></div>
   </form>
 </div>{% endfor %}
